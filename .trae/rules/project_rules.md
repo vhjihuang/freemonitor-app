@@ -40,6 +40,7 @@
 本节适用于新增和修改的内容。存量的违规内容不要求一次清理，但被触碰的文件必须当次清理干净。
 
 ### E1 禁止在代码中添加注释
+- 适用范围：`apps/api/**`。`apps/backend/**` 与 `apps/frontend/**` 为存量代码，不适用本条的清理要求。迁移完成后本条的适用范围扩到全仓。
 - 禁止 `//`、`/* */`、`/** */`、行尾注释，以及 `TODO`、`FIXME`、`NOTE` 标记。
 - 只允许三类例外：
   1. 工具指令：`eslint-disable*`、`@ts-expect-error`、`@ts-ignore`、`prettier-ignore`、`@ts-nocheck`。
@@ -48,7 +49,7 @@
 - 意图只能通过四处表达：命名、类型、测试用例名、`docs/` 文档。
 - 校验命令（仓库根目录执行），输出必须为空：
   ```bash
-  git ls-files '*.ts' '*.tsx' | xargs grep -nE '^\s*(//|/\*|\*)|[;{)]\s*//' | grep -vE 'eslint-disable|@ts-expect-error|@ts-ignore|prettier-ignore|@ts-nocheck|<reference'
+  git grep -nE '^\s*(//|/\*|\*)|[;{)]\s*//' -- 'apps/api/**/*.ts' 'apps/api/**/*.tsx' 2>/dev/null | grep -vE 'eslint-disable|@ts-expect-error|@ts-ignore|prettier-ignore|@ts-nocheck|<reference'
   ```
 
 ### E2 命名必须表明用途
