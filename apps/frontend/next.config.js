@@ -42,7 +42,6 @@ const nextConfig = {
   },
 
   compiler: {
-    reactRemoveProperties: true,
   },
   
   // Webpack优化
