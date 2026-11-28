@@ -125,3 +125,5 @@ bug.md # 临时 Bug 记录文件
 # -----------------------
 apps/backend/docs/
 docs/面试技术文档-*.md
+
+apps/api/.env
