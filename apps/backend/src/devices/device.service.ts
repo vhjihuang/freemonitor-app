@@ -7,6 +7,7 @@ import { User, Prisma, AlertSeverity, AlertType, DeviceStatus, DeviceType, Alert
 import { NotFoundException, BusinessException } from '../common/exceptions/app.exception';
 import { DatabaseFilters } from '@freemonitor/types';
 import { CreateMetricDto } from './dto/create-metric.dto';
+import { CreateBulkMetricsDto } from './dto/create-bulk-metrics.dto';
 import { CreateAlertDto } from './dto/create-alert.dto';
 import { QueryAlertDto } from './dto/query-alert.dto';
 import { QueryMetricDto } from './dto/query-metric.dto';
@@ -201,6 +202,87 @@ export class DeviceService {
 
       // 其他异常统一包装为业务异常
       throw new BusinessException("指标数据处理失败");
+    }
+  }
+
+  async createBulkMetrics(createBulkMetricsDto: CreateBulkMetricsDto, userId: string) {
+    const { deviceId, metrics } = createBulkMetricsDto;
+    this.logger.log(`开始批量处理设备 ${deviceId} 的 ${metrics.length} 条指标数据`, {
+      deviceId,
+      userId,
+      metricCount: metrics.length,
+    });
+
+    try {
+      const device = await this.prisma.device.findFirst({
+        where: {
+          id: deviceId,
+          userId: userId,
+          isActive: true,
+        },
+        select: { id: true },
+      });
+
+      if (!device) {
+        this.logger.warn(`设备不存在或无权访问`, {
+          deviceId,
+          userId,
+        });
+        throw new NotFoundException("设备不存在或无权访问");
+      }
+
+      const metricsData = metrics.map((m) => ({
+        deviceId,
+        cpu: m.cpu,
+        memory: m.memory,
+        disk: m.disk,
+        timestamp: m.timestamp ? new Date(m.timestamp) : new Date(),
+        ...(m.networkIn !== undefined && { networkIn: m.networkIn }),
+        ...(m.networkOut !== undefined && { networkOut: m.networkOut }),
+        ...(m.uptime !== undefined && { uptime: m.uptime }),
+        ...(m.temperature !== undefined && { temperature: m.temperature }),
+        ...(m.custom !== undefined && { custom: m.custom }),
+      }));
+
+      const result = await this.prisma.metric.createMany({
+        data: metricsData,
+      });
+
+      const latestTimestamp = metricsData.reduce(
+        (latest, metric) =>
+          metric.timestamp.getTime() > latest.getTime() ? metric.timestamp : latest,
+        metricsData[0].timestamp,
+      );
+
+      await this.prisma.device.update({
+        where: { id: deviceId },
+        data: {
+          lastSeen: latestTimestamp,
+          status: "ONLINE",
+        },
+      });
+
+      this.logger.log(`设备 ${deviceId} 批量指标数据处理成功`, {
+        deviceId,
+        insertedCount: result.count,
+      });
+
+      return {
+        insertedCount: result.count,
+      };
+    } catch (error) {
+      this.logger.error(`批量处理设备 ${deviceId} 指标数据时发生错误`, {
+        error: error.message,
+        stack: error.stack,
+        deviceId,
+        userId,
+      });
+
+      if (error instanceof NotFoundException || error instanceof BusinessException) {
+        throw error;
+      }
+
+      throw new BusinessException("批量指标数据处理失败");
     }
   }
 
@@ -658,7 +740,6 @@ export class DeviceService {
       deviceName, 
       type, 
       isResolved,
-      status,
       startTime,
       endTime,
       sortBy = 'createdAt',
@@ -761,8 +842,7 @@ export class DeviceService {
         break;
     }
 
-    // 执行查询
-    const [data, total] = await this.prisma.$transaction([
+    const [data, total, stats] = await Promise.all([
       this.prisma.alert.findMany({
         where,
         skip,
@@ -779,29 +859,20 @@ export class DeviceService {
           }
         }
       }),
-      this.prisma.alert.count({ where })
+      this.prisma.alert.count({ where }),
+      this.prisma.alert.groupBy({
+        by: ['severity'],
+        where,
+        _count: { id: true }
+      })
     ]);
-
-    // 获取统计信息 - 使用正确的类型
-    const stats = await this.prisma.alert.groupBy({
-      by: ['severity'],
-      where,
-      _count: {
-        _all: true
-      }
-    });
 
     return {
       data,
       total,
       page,
       limit,
-      stats: stats.map(s => ({
-        severity: s.severity,
-        _count: {
-          id: s._count._all
-        }
-      }))
+      stats
     };
   }
 
