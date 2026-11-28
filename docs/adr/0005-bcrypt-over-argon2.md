@@ -12,3 +12,11 @@
 
 - 立即迁移 argon2：符合规则，但需要迁移脚本与兼容验证。
 - 修改规则为 bcrypt：改动最小，但放弃规则原有的安全取向。
+
+---
+
+**状态：已被 [ARCHITECTURE-RULES 1.6 节](../ARCHITECTURE-RULES.md) 取代。**
+
+密码哈希改由 better-auth 默认实现负责，算法为 scrypt。新实现不引入 argon2，也不继续使用 bcrypt。
+
+本文件只保留 bcrypt 存量的决策事实。认证迁移完成后，bcrypt 实现删除。
