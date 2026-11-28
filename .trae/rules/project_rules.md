@@ -14,7 +14,7 @@
 6. **代码质量**：单一职责、简洁、可读、易维护。
 
 ## 安全与合规
-1. **认证**：JWT 只存 `httpOnly` Cookie，禁用 `localStorage`。
+1. **认证**：会话凭据只存 `httpOnly` Cookie，禁用 `localStorage`。
 2. **测试**：新增或修改 API 时，必须同步更新契约测试（Pact）。
 3. **限流**：登录、注册等关键认证端点必须限流。
 
@@ -25,8 +25,8 @@
 
 ## 禁用与替代
 - **禁用**：`OFFSET` 分页、用 `localStorage` 存 Token、`bcrypt`。
-- **使用**：`date-fns`、`lodash-es`、`argon2`。
-- **存量偏差**：现有 `bcrypt` 实现保留，理由见 `docs/adr/0005-bcrypt-over-argon2.md`。新增代码使用 `argon2`。
+- **使用**：`date-fns`、`lodash-es`。
+- **存量偏差**：现有 `bcrypt` 实现保留，理由见 `docs/adr/0005-bcrypt-over-argon2.md`。
 
 ## 文档
 1. 事实以代码、配置、git 历史为准。文档不得描述未实现的行为。
@@ -36,7 +36,7 @@
 5. 新增文档前先删除一份同主题旧文档。文档总数不得增加。
 
 ## 表达规范
-本节优先级最高。仓库内其他文档（含 `.kiro/`）与本节冲突时，以本节为准。
+本节优先级最高。仓库内其他文档与本节冲突时，以本节为准。
 本节适用于新增和修改的内容。存量的违规内容不要求一次清理，但被触碰的文件必须当次清理干净。
 
 ### E1 禁止在代码中添加注释
@@ -64,7 +64,7 @@
 - 上限：单文件 400 行、单函数 50 行、嵌套 3 层。达到上限必须拆分，禁止用注释分区。
 - 校验命令，输出必须为空：
   ```bash
-  find . -path ./node_modules -prune -o -type f \( -name '*.bak' -o -name '*.old' -o -name '*.tmp' \) -print
+  find . \( -name node_modules -o -name .next -o -name dist -o -name .turbo \) -prune -o -type f \( -name '*.bak' -o -name '*.old' -o -name '*.tmp' \) -print
   git ls-files 'apps/**/*.ts' 'apps/**/*.tsx' 'packages/**/*.ts' | xargs wc -l | awk '$1 > 400 && $2 != "total"'
   ```
 
