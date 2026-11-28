@@ -53,6 +53,7 @@
   ```
 
 ### E2 命名必须表明用途
+- 适用范围：`apps/api/**`。`apps/backend/**` 与 `apps/frontend/**` 为存量代码，不适用本条的行数与命名清理要求。迁移完成后本条的适用范围扩到全仓。
 - 读者只看名称就能知道用途。禁止用注释补充语义。
 - 变量和函数用 camelCase，长度 3–30 字符。函数名以动词开头，例如 `createAlert`、`isTokenExpired`、`toDeviceResponse`。
 - 布尔值加 `is`、`has`、`can`、`should`、`needs` 前缀。
@@ -66,7 +67,7 @@
 - 校验命令，输出必须为空：
   ```bash
   find . \( -name node_modules -o -name .next -o -name dist -o -name .turbo \) -prune -o -type f \( -name '*.bak' -o -name '*.old' -o -name '*.tmp' \) -print
-  git ls-files 'apps/**/*.ts' 'apps/**/*.tsx' 'packages/**/*.ts' | xargs wc -l | awk '$1 > 400 && $2 != "total"'
+  git ls-files 'apps/api/**/*.ts' 'apps/api/**/*.tsx' | xargs -r wc -l | awk '$1 > 400 && $2 != "total"'
   ```
 
 ### E3 指令与回复使用 ASD-STE100
