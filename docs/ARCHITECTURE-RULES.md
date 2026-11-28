@@ -757,7 +757,88 @@ AI Coding Agent 在修改代码前必须：
 
 ---
 
-## 13. 最终工程原则
+## 13. 迁移阶段与门禁
+
+迁移分六步。每一步必须写清三件事：进入条件、动作边界、退出判据。缺一项不开工。
+
+每一步用独立分支。门禁全绿后合并到 `develop`。门禁不通过就丢弃分支。
+
+### 13.1 通用规则
+
+1. 本步不许新增业务功能。唯一目标是把已有行为搬到新位置。
+2. 进入下一步前，`git status --short` 必须为空。
+3. 判据不通过就停手。不许修改判据来让它通过。
+4. 找不到可执行判据的动作，不算完成。
+5. 本步范围外的路径，`git diff` 必须为空。
+
+第 3 条是本节的核心。判据一旦可以随情况调整，门禁就失效了。
+
+### 13.2 六个阶段
+
+| 步 | 分支 | 目标 | 关键退出判据 |
+|---|---|---|---|
+| 0 | — | 清场 | 已完成 |
+| 1 | `feat/hono-skeleton` | 新进程跑通只读接口 | 3002 返回真实设备数据；3001 不受影响 |
+| 2 | `feat/drizzle-schema` | 平移 7 模型 6 枚举 | 两套 ORM 读同一行，字段值相同 |
+| 3 | `feat/device-read` 等 | 垂直切片 | 每片迁完删除对应 Nest 代码，前端不改 |
+| 4 | `feat/better-auth` | 替换三套认证 | 旧用户不改密码直接登录；WS 握手通过 |
+| 5 | `feat/hono-rpc-client` | 前端换 `hc` | 手写 API 层文件删除 |
+| 6 | `feat/remove-nest` | 删除旧栈 | 依赖只剩一套；CI 全绿 |
+
+### 13.3 第 1 步的门禁（样板）
+
+进入条件：
+
+```bash
+git status --short
+git rev-parse --abbrev-ref HEAD
+```
+
+第一条输出必须为空。第二条必须为 `develop`。
+
+动作边界：只许新建 `apps/api/`。`apps/backend/**` 与 `apps/frontend/**` 的 diff 必须为空。
+
+退出判据：
+
+| # | 命令 | 期望 |
+|---|---|---|
+| 1 | `pnpm --filter api typecheck` | 退出码 0 |
+| 2 | `curl -s localhost:3002/health` | `{"status":"ok"}` |
+| 3 | `curl -s -b <Nest 的 cookie> localhost:3002/api/v1/devices` | 返回设备列表 |
+| 4 | `curl -s -o /dev/null -w '%{http_code}' localhost:3001/api/v1/health` | `200` |
+| 5 | `grep -rn "console\." apps/api/src/` | 为空 |
+| 6 | `grep -rnE '^\s*(//\|/\*)' apps/api/src/` | 为空 |
+| 7 | `git diff --stat apps/backend apps/frontend` | 为空 |
+
+第 3 条是决定性判据。它证明新进程读的是同一份数据，不是模拟值。该条不通过，第 2 步不许开始。
+
+本步禁止：
+
+- import `@nestjs/*` 与 `@prisma/client`。
+- 接入 better-auth。该工作在 13.2 的第 4 步。
+- 创建 `jobs/` 与 `auth/`。用不到就不建。
+- 修改前端任何一行。
+
+### 13.4 第 3 步的切片顺序
+
+顺序固定：device 只读、device 写、metric 写入、alert、ws。
+
+理由：
+
+1. 只读切片先验证 schema 与查询。风险最低。
+2. 写切片顺手修掉先查后写的竞态。
+3. ws 切片要拆双向依赖。风险最高，放最后。
+
+每个切片独立分支。一个切片的门禁全绿，才开下一个。
+
+### 13.5 判据的写法要求
+
+1. 判据必须是命令，或可观察的 HTTP 响应。
+2. 禁止用「结构合理」「逻辑正确」作判据。
+3. 每条判据写清期望值。
+4. 涉及数据的判据，期望值取自迁移前的真实响应。
+
+## 14. 最终工程原则
 
 本项目不追求架构层级完整，而追求以下结果：
 
