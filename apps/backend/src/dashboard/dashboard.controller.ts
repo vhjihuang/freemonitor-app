@@ -5,15 +5,8 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from "@freemonitor/types";
 import { DashboardService } from './dashboard.service';
+import { DeviceStatusTrendResponse } from './dto/dashboard-stats.dto';
 import { User } from "@prisma/client";
-
-// 设备状态趋势响应类型
-export interface DeviceStatusTrendResponse {
-  timeRange: '1h' | '6h' | '24h' | '7d' | '30d';
-  startDate: string;
-  endDate: string;
-  data: Array<{ timestamp: string; online: number; offline: number; degraded: number; unknown: number; maintenance: number }>;
-}
 
 // 系统健康状态响应类型
 export interface SystemHealthResponse {

@@ -17,3 +17,10 @@ export class DashboardStatsErrorResponse {
   message!: string;
   errorCode!: string;
 }
+
+export interface DeviceStatusTrendResponse {
+  timeRange: '1h' | '6h' | '24h' | '7d' | '30d';
+  startDate: string;
+  endDate: string;
+  data: Array<{ timestamp: string; online: number; offline: number; degraded: number; unknown: number; maintenance: number }>;
+}

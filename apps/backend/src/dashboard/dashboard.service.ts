@@ -1,11 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { DashboardStatsDto } from './dto/dashboard-stats.dto';
-
-// 导入来自 controller 的接口定义
-import type { DeviceStatusTrendResponse } from './dashboard.controller';
-
-// 设备状态趋势响应类型（已在 dashboard.controller.ts 中定义）
+import { DashboardStatsDto, DeviceStatusTrendResponse } from './dto/dashboard-stats.dto';
 
 // 系统健康状态响应类型
 interface SystemHealthResponse {
