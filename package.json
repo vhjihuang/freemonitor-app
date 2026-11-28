@@ -8,6 +8,8 @@
     "start": "turbo run start",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "arch": "depcruise --config .dependency-cruiser.cjs --ignore-known .dependency-cruiser-known-violations.json apps/backend/src",
+    "arch:update": "depcruise --config .dependency-cruiser.cjs --baseline .dependency-cruiser-known-violations.json apps/backend/src",
     "docs:api": "cd apps/backend && npm run docs:generate",
     "docs:serve": "cd apps/backend && npm run docs:serve",
     "clean": "rimraf node_modules pnpm-lock.yaml && pnpm -r exec -- rimraf node_modules || true"

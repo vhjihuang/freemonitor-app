@@ -1,0 +1,32 @@
+[
+  {
+    "type": "cycle",
+    "from": "apps/backend/src/websocket/metrics-publisher.service.ts",
+    "to": "apps/backend/src/websocket/websocket.gateway.ts",
+    "unresolvedTo": "./websocket.gateway",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "apps/backend/src/websocket/websocket.gateway.ts",
+        "dependencyTypes": [
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "apps/backend/src/websocket/metrics-publisher.service.ts",
+        "dependencyTypes": [
+          "local",
+          "import"
+        ]
+      }
+    ]
+  }
+]
