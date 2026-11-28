@@ -9,7 +9,6 @@ import {
   ApiResponse,
   PaginatedResponse,
   BatchResponse,
-  ResponseMeta,
   ErrorDetails 
 } from './response.types';
 

@@ -1,5 +1,5 @@
 // apps/frontend/src/lib/api/alertApi.ts
-import { api, apiClient } from '../../clients';
+import { apiClient } from '../../clients';
 import { Alert, AlertQueryDto } from '@freemonitor/types';
 
 // 定义 AlertStats 和 AlertListResponse

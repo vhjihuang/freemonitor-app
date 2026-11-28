@@ -1,6 +1,6 @@
 import { Processor, Process, InjectQueue } from '@nestjs/bull';
 import { Job, Queue } from 'bull';
-import { Logger, Inject } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Alert, AlertSeverity, Device } from '@prisma/client';
 import * as nodemailer from 'nodemailer';
@@ -149,7 +149,7 @@ export class NotificationProcessor {
    */
   @Process('send-email')
   async handleEmail(job: Job<EmailJob>) {
-    const { to, subject, template, data, traceId } = job.data;
+    const { to, subject, template, traceId } = job.data;
     
     // 设置traceId到日志上下文
     if (traceId) {
@@ -262,7 +262,7 @@ export class NotificationProcessor {
    */
   @Process('send-webhook')
   async handleWebhook(job: Job<WebhookJob>) {
-    const { url, data, headers, traceId } = job.data;
+    const { url, data, traceId } = job.data;
     
     // 由于NestJS Logger不支持setTraceId，我们在日志中包含traceId
     if (traceId) {

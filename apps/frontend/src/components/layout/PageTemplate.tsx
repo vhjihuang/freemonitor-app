@@ -3,7 +3,6 @@
 import { ReactNode } from 'react';
 import { AuthGuard } from '@/components/auth/AuthGuard';
 import { Sidebar } from '@/components/layout/Sidebar';
-import { Navbar } from '@/components/navbar';
 import { Role } from '@freemonitor/types';
 
 interface PageTemplateProps {

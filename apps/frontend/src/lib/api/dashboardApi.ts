@@ -1,5 +1,5 @@
 // apps/frontend/src/lib/api/dashboardApi.ts
-import { api, apiClient } from '../../clients';
+import { api } from '../../clients';
 import { cachedGet, dashboardCache } from '../dashboardCache';
 
 export interface DashboardStats {

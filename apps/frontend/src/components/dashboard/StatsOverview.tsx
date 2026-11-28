@@ -14,7 +14,6 @@ export function StatsOverview() {
     error: statsError, 
     isLoading: statsLoading,
     isFetching: statsFetching, // 添加这个属性，检查数据是否正在后台获取
-    refetch: refetchStats 
   } = useDashboardStats({
     staleTime: 30 * 1000, // 30秒缓存，与服务器端缓存保持一致
     refetchOnWindowFocus: false, // 禁用窗口聚焦时刷新

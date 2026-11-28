@@ -19,7 +19,7 @@ export function AuthGuard({
   const router = useRouter();
   const [isRedirecting, setIsRedirecting] = useState(false);
   // 使用优化后的 usePermissionCheck，获取所有需要的认证状态
-  const { isAllowed, isLoading, isAuthenticated, user } = usePermissionCheck(roles);
+  const { isAllowed, isLoading, isAuthenticated } = usePermissionCheck(roles);
 
   // 处理认证和权限检查
   useEffect(() => {

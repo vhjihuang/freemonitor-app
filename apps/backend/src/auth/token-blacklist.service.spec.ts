@@ -23,7 +23,6 @@ const mockLoggerService = {
 
 describe('TokenBlacklistService', () => {
   let service: TokenBlacklistService;
-  let prismaService: PrismaService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -41,7 +40,6 @@ describe('TokenBlacklistService', () => {
     }).compile();
 
     service = module.get<TokenBlacklistService>(TokenBlacklistService);
-    prismaService = module.get<PrismaService>(PrismaService);
     jest.clearAllMocks();
   });
 

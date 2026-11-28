@@ -4,7 +4,6 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { Role } from '@freemonitor/types';
 import { useAuth } from '@/hooks/useAuth';
-import { getCurrentUser } from '@/lib/auth';
 
 interface RootAuthGuardProps {
   children: React.ReactNode;

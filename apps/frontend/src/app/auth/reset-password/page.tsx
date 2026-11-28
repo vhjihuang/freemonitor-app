@@ -57,7 +57,7 @@ function ResetPasswordForm() {
     setMessage(null)
 
     try {
-      const data = await apiClient.post<SuccessResponse<{ message: string }>>('/auth/reset-password', { 
+      await apiClient.post<SuccessResponse<{ message: string }>>('/auth/reset-password', { 
         token, 
         password 
       })

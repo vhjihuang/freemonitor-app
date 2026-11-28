@@ -87,7 +87,6 @@ export class SystemMetricsService implements OnModuleInit, OnModuleDestroy {
 
   private async getCpuUsage(): Promise<number> {
     try {
-      const cpu = await si.cpu();
       const currentLoad = await si.currentLoad();
       const usage = currentLoad?.currentLoad || 0;
       return Math.round(usage * 100) / 100;

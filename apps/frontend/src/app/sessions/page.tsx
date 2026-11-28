@@ -3,7 +3,6 @@
 
 import { useState } from 'react';
 import { useSessions } from '@/hooks/useSessions';
-import { useAuth } from '@/hooks/useAuth';
 import { Session } from '@freemonitor/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,10 +32,7 @@ import { Role } from '@freemonitor/types';
 
 export default function SessionsPage() {
   const { sessions, loading, handleRevokeSession, handleRevokeOtherSessions } = useSessions();
-  const { user } = useAuth();
-  const [isRevokeDialogOpen, setIsRevokeDialogOpen] = useState(false);
   const [isRevokeOtherDialogOpen, setIsRevokeOtherDialogOpen] = useState(false);
-  const [selectedSession, setSelectedSession] = useState<Session | null>(null);
 
   // 解析User-Agent字符串获取设备信息
   const parseUserAgent = (userAgent: string) => {
@@ -50,15 +46,6 @@ export default function SessionsPage() {
     if (userAgent.includes('Linux')) return 'Linux设备';
     
     return '未知设备';
-  };
-
-  // 处理撤销会话确认
-  const handleRevokeConfirm = async () => {
-    if (selectedSession) {
-      await handleRevokeSession(selectedSession.id);
-      setIsRevokeDialogOpen(false);
-      setSelectedSession(null);
-    }
   };
 
   // 处理登出其他设备确认

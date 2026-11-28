@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
 
 import { DeviceList } from '@/components/devices/DeviceList';
 import { DeviceSearchFilter } from '@/components/devices/DeviceSearchFilter';
@@ -31,7 +30,7 @@ export default function DevicesPage() {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('all')
   const [type, setType] = useState<string>('all')
-  const [page, setPage] = useState(1)
+  const [page] = useState(1)
   const [limit] = useState(20) // 固定每页显示20条记录
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -71,7 +70,6 @@ export default function DevicesPage() {
   
   const devices = devicesResponse || [];
   const allDevices = allDevicesResponse || [];
-  const totalPages = 1; // 由于后端未实现分页，这里设置为固定值
 
   const handleDeleteDevice = async (device: Device) => {
     try {

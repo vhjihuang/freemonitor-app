@@ -68,7 +68,7 @@ function DefaultErrorFallback({ error, resetError }: { error: Error; resetError:
 }
 
 // 页面级错误回退组件
-export function PageErrorFallback({ error, resetError }: { error: Error; resetError: () => void }) {
+export function PageErrorFallback({ error: _error, resetError }: { error: Error; resetError: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-6">
       <div className="max-w-lg text-center">

@@ -105,24 +105,6 @@ export function MetricsChartExample() {
     refetchOnReconnect: false, // 禁用网络重连时刷新
     enabled: !devicesLoading && devices.length > 0 && !!deviceId,
   });
-  
-  // 智能刷新策略配置
-  function getRefreshConfig(timeRange: string) {
-    switch (timeRange) {
-      case '1h':
-        return { staleTime: 5 * 1000, refetchInterval: 5 * 1000 }; // 5秒
-      case '6h':
-        return { staleTime: 10 * 1000, refetchInterval: 10 * 1000 }; // 10秒
-      case '24h':
-        return { staleTime: 30 * 1000, refetchInterval: 30 * 1000 }; // 30秒
-      case '7d':
-        return { staleTime: 60 * 1000, refetchInterval: 60 * 1000 }; // 1分钟
-      case '30d':
-        return { staleTime: 5 * 60 * 1000, refetchInterval: 5 * 60 * 1000 }; // 5分钟
-      default:
-        return { staleTime: 30 * 1000, refetchInterval: 30 * 1000 };
-    }
-  }
 
   // 转换数据格式 - 使用 date-fns 简化时间格式化
   const chartData: ChartDataPoint[] = metricsData?.data?.map((metric: Metric) => ({

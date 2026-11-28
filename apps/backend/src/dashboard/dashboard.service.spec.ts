@@ -17,7 +17,6 @@ const mockPrismaService = {
 
 describe('DashboardService', () => {
   let service: DashboardService;
-  let prisma: PrismaService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -31,7 +30,6 @@ describe('DashboardService', () => {
     }).compile();
 
     service = module.get<DashboardService>(DashboardService);
-    prisma = module.get<PrismaService>(PrismaService);
   });
 
   afterEach(() => {

@@ -4,7 +4,6 @@
  */
 
 import { processResponse, ResponseHandlerOptions } from './response.handler';
-import { ApiResponse } from './response.types';
 
 /**
  * API调用选项

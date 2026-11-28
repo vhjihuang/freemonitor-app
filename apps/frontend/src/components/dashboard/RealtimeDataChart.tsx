@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   LineChart, 
   Line, 
@@ -15,7 +15,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { RefreshCw, Wifi, WifiOff, Play, Pause } from 'lucide-react';
+import { RefreshCw, Play, Pause } from 'lucide-react';
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
 import { useDevices } from '@/hooks/useDevices';
 import { useMetrics } from '@/hooks/useMetrics';
@@ -57,7 +57,7 @@ export function RealtimeDataChart() {
   const [timeRange, setTimeRange] = useState<'1h' | '6h' | '24h' | '7d' | '30d'>('1h');
   const [page, setPage] = useState(1);
   const [limit] = useState(100);
-  const [isWsConnected, setIsWsConnected] = useState(false);
+  const [, setIsWsConnected] = useState(false);
   const [isMetricsStreaming, setIsMetricsStreaming] = useState(false);
   const [isMetricsLoading, setIsMetricsLoading] = useState(false);
   
@@ -181,27 +181,6 @@ export function RealtimeDataChart() {
     };
   }, [timeRange]); // 只有当timeRange变化时才重新计算
   
-  // 智能刷新策略：根据时间范围设置不同的staleTime和refetchInterval
-  const getRefreshConfig = () => {
-    switch (timeRange) {
-      case '1h':
-        return { staleTime: 5000, refetchInterval: 10000 }; // 5秒过期，10秒刷新
-      case '6h':
-        return { staleTime: 15000, refetchInterval: 30000 }; // 15秒过期，30秒刷新
-      case '24h':
-        return { staleTime: 30000, refetchInterval: 60000 }; // 30秒过期，1分钟刷新
-      case '7d':
-        return { staleTime: 60000, refetchInterval: 300000 }; // 1分钟过期，5分钟刷新
-      case '30d':
-        return { staleTime: 300000, refetchInterval: 900000 }; // 5分钟过期，15分钟刷新
-      default:
-        return { staleTime: 30000, refetchInterval: 60000 };
-    }
-  };
-
-  const refreshConfig = getRefreshConfig();
-
-  // 使用React Query获取指标数据，应用智能刷新策略
   const { 
     data: metricsData, 
     error: metricsError, 

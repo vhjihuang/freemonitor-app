@@ -8,7 +8,7 @@ interface CsrfProviderProps {
 }
 
 export function CsrfProvider({ children }: CsrfProviderProps) {
-  const [isInitialized, setIsInitialized] = useState(false);
+  const [, setIsInitialized] = useState(false);
 
   useEffect(() => {
     // 在客户端初始化时获取CSRF令牌

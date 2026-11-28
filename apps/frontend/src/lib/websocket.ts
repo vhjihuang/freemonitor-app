@@ -1,8 +1,7 @@
 import * as React from 'react';
 import { io, Socket } from 'socket.io-client';
-import { refreshTokens, getAccessToken, isAuthenticated } from './auth';
+import { refreshTokens, isAuthenticated } from './auth';
 import { standardizeError } from './error-handler';
-import { getStringPrefix } from './string-utils';
 
 // WebSocket 配置接口
 interface WebSocketConfig {
@@ -82,7 +81,6 @@ export class WebSocketClient {
 
     // 对于Cookie认证机制，我们不需要实际的令牌
     // 服务器端会验证Cookie中的令牌
-    const token = 'cookie-auth';
     console.log('WebSocket: 使用Cookie认证机制建立连接');
     
     const queryParams: Record<string, string> = {

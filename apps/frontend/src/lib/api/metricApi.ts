@@ -1,5 +1,5 @@
 // apps/frontend/src/lib/api/metricApi.ts
-import { api, apiClient } from '../../clients';
+import { apiClient } from '../../clients';
 import { Metric } from '@freemonitor/types';
 
 // 定义 QueryMetricDto 类型

@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 // import { optimizedApiClient } from '@/lib/api-optimized';
-import { apiClient } from '@/clients';
 import { getCsrfToken } from '@/lib/csrf';
 
 /**
@@ -77,7 +76,6 @@ export function usePerformanceMonitor() {
   const [securityEvents, setSecurityEvents] = useState<SecurityEvent[]>([]);
   const [isMonitoring, setIsMonitoring] = useState(false);
 
-  const requestTimes = useRef<Map<string, number>>(new Map());
   const errorCount = useRef(0);
   const totalRequests = useRef(0);
 

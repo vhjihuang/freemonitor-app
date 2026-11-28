@@ -4,7 +4,6 @@
 import React, { useState, useEffect } from 'react';
 import { useToastContext } from '@/components/providers/toast-provider';
 import { Toast } from './toast';
-import type { Toast as ToastType } from './toast';
 
 export const ToastContainer: React.FC = () => {
   const [isClient, setIsClient] = useState(false);

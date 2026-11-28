@@ -3,16 +3,7 @@
  * 结合了extractResponseData和handleResponse的优点，提供更完善的响应处理功能
  */
 
-import { 
-  ApiResponse,
-  SuccessResponse,
-  ErrorResponse
-} from './response.types';
-import { 
-  isSuccessResponse, 
-  isErrorResponse,
-  extractErrorInfo 
-} from './response.utils';
+import { ApiResponse } from './response.types';
 
 /**
  * 响应处理器选项
@@ -34,7 +25,7 @@ export function processResponse<T>(
   response: any,
   options: ResponseHandlerOptions = {}
 ): T | null {
-  const { throwOnError = false, extractErrorDetails = false } = options;
+  const { throwOnError = false } = options;
 
   // 检查是否为标准ApiResponse格式
   if (response && typeof response === 'object' && 'success' in response) {

@@ -1,9 +1,8 @@
 // src/hooks/useAlerts.ts
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getAlerts, getAlertsWithMeta, getRecentAlerts, acknowledgeAlert, bulkAcknowledgeAlerts, resolveAlert, bulkResolveAlerts } from '@/lib/api/alertApi';
-import { Alert, AlertQueryDto } from '@freemonitor/types';
+import { getAlertsWithMeta, getRecentAlerts, acknowledgeAlert, bulkAcknowledgeAlerts, resolveAlert, bulkResolveAlerts } from '@/lib/api/alertApi';
+import { AlertQueryDto } from '@freemonitor/types';
 import { useToastContext } from '@/components/providers/toast-provider';
-import type { AlertResponse } from '@/types/api';
 import type { AlertListResponse } from '@/lib/api/alertApi';
 
 /**

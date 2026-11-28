@@ -1,5 +1,4 @@
-import { IsString, IsArray, IsOptional, Length, IsEnum, IsNotEmpty } from 'class-validator';
-import { AlertStatus } from '@prisma/client';
+import { IsString, IsArray, Length, IsEnum, IsNotEmpty } from 'class-validator';
 
 // 添加确认告警DTO
 export class AcknowledgeAlertDto {

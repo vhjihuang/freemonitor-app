@@ -16,7 +16,7 @@ export function DashboardLayout({
   currentPath,
   roles
 }: DashboardLayoutProps) {
-  const { user, isAuthenticated } = useAuth();
+  const { user } = useAuth();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const hasRequiredRole = !roles || roles.length === 0 ||

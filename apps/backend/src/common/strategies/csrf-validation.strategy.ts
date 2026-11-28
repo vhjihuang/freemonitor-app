@@ -97,7 +97,7 @@ export class PublicRouteStrategy implements CsrfValidationStrategy {
     );
   }
 
-  validate(request: Request): CsrfValidationResult {
+  validate(_request: Request): CsrfValidationResult {
     return {
       isValid: true,
       skipReason: 'Public route - CSRF validation skipped',

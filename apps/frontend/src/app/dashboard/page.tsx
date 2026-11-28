@@ -1,6 +1,5 @@
 'use client';
 
-import { useAuth } from '@/hooks/useAuth';
 import { Role } from '@freemonitor/types';
 import { StatsOverview } from '@/components/dashboard/StatsOverview';
 import { RealtimeDataChart } from '@/components/dashboard/RealtimeDataChart';
@@ -9,7 +8,6 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { useRecentAlerts } from '@/hooks/useAlerts';
 import { AlertSeverityBadge } from '@/components/alerts/AlertSeverityBadge';
 import { formatToShortDateTime } from '@/lib/date-utils';
-import { useRouter } from 'next/navigation';
 import {
   Table,
   TableBody,
@@ -22,8 +20,6 @@ import { Alert } from '@freemonitor/types';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 export default function DashboardPage() {
-  const { user } = useAuth();
-  const router = useRouter();
   const { data, isLoading, error } = useRecentAlerts(10);
 
   const alerts = data || [];

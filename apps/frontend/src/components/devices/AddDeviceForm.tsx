@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -74,12 +73,6 @@ export function AddDeviceForm({ onSubmit, onCancel, loading = false }: AddDevice
       console.error('提交表单失败:', error);
       throw error;
     }
-  };
-
-  const processTags = (tagsString: string) => {
-    return tagsString && tagsString.trim().length > 0
-      ? tagsString.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0)
-      : [];
   };
 
   return (

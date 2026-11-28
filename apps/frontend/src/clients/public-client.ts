@@ -65,7 +65,7 @@ publicClient.interceptors.response.use(
         await authClient.get('/csrf/token');
         // 重试原始请求
         return publicClient(originalRequest);
-      } catch (csrfError) {
+      } catch {
         // CSRF令牌获取失败，继续返回原始错误
       }
     }

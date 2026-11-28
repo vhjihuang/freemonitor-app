@@ -67,32 +67,6 @@ export const AlertNotifications: React.FC<AlertNotificationsProps> = ({
     return unsubscribe;
   }, [isConnected, onAlert, maxAlerts]);
 
-  const getAlertMessage = (type: 'critical' | 'warning' | 'info'): string => {
-    const messages = {
-      critical: [
-        'CPU使用率超过95%',
-        '内存使用率超过90%',
-        '磁盘空间不足10%',
-        '网络连接中断'
-      ],
-      warning: [
-        'CPU使用率超过80%',
-        '内存使用率超过75%',
-        '磁盘空间不足20%',
-        '网络延迟过高'
-      ],
-      info: [
-        '设备重启完成',
-        '系统更新成功',
-        '备份任务完成',
-        '监控服务启动'
-      ]
-    };
-
-    const typeMessages = messages[type];
-    return typeMessages[Math.floor(Math.random() * typeMessages.length)];
-  };
-
   const acknowledgeAlert = (alertId: string) => {
     setAlerts(prev => 
       prev.map(alert => 

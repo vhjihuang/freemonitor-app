@@ -192,7 +192,7 @@ export class DataProcessor {
         
         // 创建压缩后的数据
         const compressedMetrics = [];
-        for (const [key, metrics] of Object.entries(groupedMetrics)) {
+        for (const [, metrics] of Object.entries(groupedMetrics)) {
           const compressedMetric = this.compressMetrics(metrics);
           if (compressedMetric) {
             compressedMetrics.push(compressedMetric);
@@ -286,7 +286,7 @@ export class DataProcessor {
       
       // 根据表名执行不同的清理逻辑
       switch (table) {
-        case 'metric_history':
+        case 'metric_history': {
           // 清理超过1年的历史数据
           const oneYearAgo = new Date();
           oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
@@ -300,6 +300,7 @@ export class DataProcessor {
             }
           }).then(result => result.count);
           break;
+        }
           
         case 'refresh_token':
           // 清理过期的刷新令牌

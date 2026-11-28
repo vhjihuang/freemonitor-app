@@ -477,9 +477,8 @@ export class AuthService {
       }
 
       // 验证刷新令牌
-      let decodedToken: any;
       try {
-        decodedToken = this.jwtService.verify(token, {
+        this.jwtService.verify(token, {
           secret: this.configService.get("JWT_REFRESH_SECRET") || "default-refresh-secret",
         });
       } catch (error) {
@@ -535,7 +534,7 @@ export class AuthService {
       const newAccessToken = this.generateAccessToken(user.id, user.email);
 
       // 生成新的刷新令牌
-      const newRefreshToken = await this.generateRefreshToken(user.id, ipAddress, userAgent);
+      await this.generateRefreshToken(user.id, ipAddress, userAgent);
 
       const executionTime = Date.now() - startTime;
       this.logger.log("访问令牌刷新成功", undefined, {
@@ -1024,7 +1023,7 @@ export class AuthService {
       // 验证当前访问令牌并获取对应的刷新令牌
       let currentRefreshToken: string | undefined;
       try {
-        const decoded = this.jwtService.verify(currentAccessToken, {
+        this.jwtService.verify(currentAccessToken, {
           secret: this.configService.get("JWT_SECRET") || "default-secret",
         });
         // 从数据库中查找与当前访问令牌对应的刷新令牌

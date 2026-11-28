@@ -43,7 +43,7 @@ export class ApiClient {
               if (csrfToken) {
                 config.headers['X-CSRF-Token'] = csrfToken;
               }
-            } catch (error) {
+            } catch {
               // CSRF 令牌获取失败不阻塞请求
             }
           }
@@ -117,7 +117,7 @@ export class ApiClient {
       }
       
       return this.axiosInstance(originalRequest);
-    } catch (error) {
+    } catch {
       throw new Error("CSRF令牌刷新失败，请重新登录");
     }
   }
