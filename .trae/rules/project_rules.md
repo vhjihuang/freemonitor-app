@@ -26,7 +26,7 @@
 ## 禁用与替代
 - **禁用**：`OFFSET` 分页、用 `localStorage` 存 Token、`bcrypt`。
 - **使用**：`date-fns`、`lodash-es`。
-- **存量偏差**：现有 `bcrypt` 实现保留，理由见 `docs/adr/0005-bcrypt-over-argon2.md`。
+- **存量偏差**：现有 `bcrypt` 实现保留，权威声明见 `docs/ARCHITECTURE-RULES.md` 1.6 节。密码哈希由 better-auth 默认实现（scrypt）负责，新代码不引入 `argon2`。
 
 ## 文档
 1. 事实以代码、配置、git 历史为准。文档不得描述未实现的行为。

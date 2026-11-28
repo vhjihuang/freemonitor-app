@@ -64,6 +64,7 @@ pnpm dev
 |---|---|
 | [CONTEXT.md](CONTEXT.md) | 领域术语与禁用别名 |
 | [docs/adr](docs/adr) | 架构决策记录 |
+| [docs/ARCHITECTURE-RULES.md](docs/ARCHITECTURE-RULES.md) | Hono + Drizzle 目标架构与六步迁移门禁 |
 | [.trae/rules/project_rules.md](.trae/rules/project_rules.md) | 编码约束，供人与 agent 读取 |
 
 接口以 `apps/backend/src/**/*.controller.ts` 为准。`@nestjs/swagger` 已安装，但未挂载 OpenAPI 端点。

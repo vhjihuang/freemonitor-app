@@ -1,5 +1,7 @@
 # FreeMonitor 架构规约（Hono + Drizzle）
 
+**状态：目标架构，迁移未开始。** 当前实现仍为 NestJS + Prisma，代码在 `apps/`。六步迁移计划、分支与门禁见第 13 节。
+
 > 本文档用于约束人类开发者与 AI Coding Agent 的代码实现。
 >
 > 核心目标：保持架构简单、依赖方向明确、业务逻辑可复用、代码可测试、问题可定位。
@@ -773,17 +775,69 @@ AI Coding Agent 在修改代码前必须：
 
 第 3 条是本节的核心。判据一旦可以随情况调整，门禁就失效了。
 
-### 13.2 六个阶段
+### 13.2 计划总览
 
-| 步 | 分支 | 目标 | 关键退出判据 |
-|---|---|---|---|
-| 0 | — | 清场 | 已完成 |
-| 1 | `feat/hono-skeleton` | 新进程跑通只读接口 | 3002 返回真实设备数据；3001 不受影响 |
-| 2 | `feat/drizzle-schema` | 补齐剩余 6 模型与 6 枚举 | 两套 ORM 读同一行，字段值相同 |
-| 3 | `feat/device-read` 等 | 垂直切片 | 每片迁完删除对应 Nest 代码，前端不改 |
-| 4 | `feat/better-auth` | 替换三套认证 | 旧用户不改密码直接登录；WS 握手通过 |
-| 5 | `feat/hono-rpc-client` | 前端换 `hc` | 手写 API 层文件删除 |
-| 6 | `feat/remove-nest` | 删除旧栈 | 依赖只剩一套；CI 全绿 |
+共六步。第 3 步内部拆五个切片。实际合并点十个。覆盖 42 个 HTTP 端点。
+
+**第 1 步 `feat/hono-skeleton`**
+
+起点：`develop` 工作区干净。
+做什么：新建 `apps/api`。Drizzle 只映射 Device 表。只实现 `GET /devices`。
+完成标准：`tsc --noEmit` 退出码 0。`/health` 返回 `{"status":"ok"}`。用 NestJS 签发的 cookie 从 3002 读出真实设备列表。NestJS 3001 接口仍返回 200。
+
+**第 2 步 `feat/drizzle-schema`**
+
+起点：第 1 步已合并。
+做什么：补齐 Metric、MetricHistory、Alert、User、DeviceGroup、RefreshToken 与 6 个枚举。约束照搬 Prisma。
+完成标准：两套 ORM 读同一行，逐字段值相同。比对脚本用完删除，不入库。
+
+**第 3a 步 `feat/device-read`**
+
+起点：schema 全量就位。
+做什么：迁移 `GET /devices`、`GET /devices/cursor`、`GET /devices/:id`。
+完成标准：URL、入参、出参不变。前端一行不改，页面照常。Nest 对应三个方法已删。
+
+**第 3b 步 `feat/device-write`**
+
+起点：只读切片已合并。
+做什么：迁移 `POST /devices`、`PATCH /devices/:id`、`DELETE /devices/:id`。修正先查后写的竞态。
+完成标准：同一设备名并发创建只成功一次。Nest 对应方法已删。
+
+**第 3c 步 `feat/metric`**
+
+起点：写切片已合并。
+做什么：迁移 `POST /devices/:id/metrics`、`GET /devices/metrics/list`、`GET /devices/metrics/cursor`。
+完成标准：写入后 `lastSeen` 与设备状态正确。Nest 对应方法已删。
+
+**第 3d 步 `feat/alert`**
+
+起点：指标切片已合并。
+做什么：迁移 7 个告警端点。
+完成标准：分页、统计、确认、解决四种行为全部复现。Nest 对应方法已删。
+
+**第 3e 步 `feat/ws`**
+
+起点：告警切片已合并。
+做什么：迁移全部 WebSocket 事件。拆掉 `forwardRef` 的双向依赖。
+完成标准：`madge --circular` 结果为空。实时推送照常。`forwardRef` 与 Symbol 令牌消失。
+
+**第 4 步 `feat/better-auth`**
+
+起点：全部 HTTP 与 WS 已在新栈。
+做什么：建 user、session、account、verification 四表。写 `auth/adapter.ts`。bcrypt 哈希按登录逐条升级为 scrypt。
+完成标准：迁移前创建的账号用原密码登录成功。WS 握手用新 session cookie 通过。JWT 与黑名单代码已删。
+
+**第 5 步 `feat/hono-rpc-client`**
+
+起点：认证已切换。
+做什么：前端引入 `hc<AppType>()`。
+完成标准：手写 API 层文件消失。前端 `tsc` 通过。
+
+**第 6 步 `feat/remove-nest`**
+
+起点：前端已改用 RPC 客户端。
+做什么：删除 `apps/backend/` 与 12 个依赖。改 Railway、Dockerfile、CI 指向 `apps/api`。
+完成标准：CI 全绿。线上接口回归通过。`node_modules` 体积小于迁移前。
 
 ### 13.3 第 1 步的门禁（样板）
 
