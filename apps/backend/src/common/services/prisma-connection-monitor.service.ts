@@ -128,10 +128,6 @@ export class PrismaConnectionMonitor implements OnModuleInit, OnModuleDestroy {
         return alert;
       }
 
-      this.logger.debug(
-        `连接池状态正常: 使用率 ${metrics.utilizationPercent}%, 活跃 ${metrics.totalConnections - metrics.idleConnections}, 空闲 ${metrics.idleConnections}`
-      );
-
       return null;
     } catch (error) {
       this.logger.error('检查连接池健康状态失败', error instanceof Error ? error.stack : undefined);

@@ -1,4 +1,3 @@
-// apps/backend/src/devices/devices.module.ts
 import { Module } from '@nestjs/common';
 import { DeviceService } from './device.service';
 import { DeviceController } from './device.controller';
