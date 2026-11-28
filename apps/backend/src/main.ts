@@ -2,8 +2,6 @@
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
 import { ValidationPipe, BadRequestException, VersioningType } from "@nestjs/common";
-import { HttpExceptionFilter } from "./common/filters/http-exception.filter";
-import { ResponseInterceptor } from "./common/interceptors/response.interceptor";
 import { ConfigService } from "@nestjs/config";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
@@ -54,16 +52,21 @@ async function bootstrap() {
   }
 
   // ✅ 1. 首先启用 CORS，确保在所有中间件之前执行
-  const corsOrigins = process.env.CORS_ORIGIN?.split(",") || ["https://freemonitor-app-frontend.vercel.app", "http://localhost:3000", "http://localhost:3001"];
+  const isProduction = process.env.NODE_ENV === 'production';
+  const corsOrigins = process.env.CORS_ORIGIN?.split(",") || (
+    isProduction
+      ? ["https://freemonitor-app-frontend.vercel.app"]  // 生产环境必须有这个
+      : ["http://localhost:3000", "http://localhost:3001", "http://127.0.0.1:3000"]
+  );
 
   app.enableCors({
     origin: corsOrigins,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: [
-      "Content-Type", 
-      "Authorization", 
-      "X-CSRF-Token", 
-      "XSRF-Token", 
+      "Content-Type",
+      "Authorization",
+      "X-CSRF-Token",
+      "XSRF-Token",
       "CSRF-Token",
       "X-Requested-With",
       "Accept",
