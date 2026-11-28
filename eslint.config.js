@@ -7,12 +7,12 @@ export default [
   js.configs.recommended,
   {
     ignores: [
-      'dist/**',
-      'node_modules/**',
-      'coverage/**',
+      '**/dist/**',
+      '**/node_modules/**',
+      '**/coverage/**',
       'apps/backend/docs/**',
-      '.next/**',
-      '*.config.*',
+      '**/.next/**',
+      '**/*.config.*',
       '!**/.eslintrc*',
       'scripts/**',
       'packages/types/dist/**',
@@ -44,6 +44,7 @@ export default [
       'prefer-const': 'error',
       'no-var': 'error',
       'no-unused-vars': 'off',
+      'no-undef': 'off',
     },
   },
   {
@@ -72,6 +73,7 @@ export default [
       'prefer-const': 'error',
       'no-var': 'error',
       'no-unused-vars': 'off',
+      'no-undef': 'off',
     },
   },
   {
@@ -102,6 +104,18 @@ export default [
       'prefer-const': 'error',
       'no-var': 'error',
       'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
+  },
+  {
+    files: ['**/jest.setup.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: {
+        ...globals.node,
+        ...globals.browser,
+        ...globals.jest,
+      },
     },
   },
 ];
