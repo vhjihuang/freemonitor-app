@@ -90,23 +90,21 @@ export class DashboardService {
         return cachedItem;
       }
       
-      // 原始版本：使用多个独立查询
-      // 优化版本：使用单个聚合查询来获取设备统计信息
-      const devices = await this.prisma.device.findMany({
+      // 优化版本：使用数据库聚合查询，直接获取统计结果
+      const statusCounts = await this.prisma.device.groupBy({
+        by: ['status'],
         where: {
           isActive: true,
           userId: userId,
         },
-        select: {
-          status: true,
-          id: true,
+        _count: {
+          _all: true,
         },
       });
       
-      // 在内存中计算统计数据，而不是从数据库获取
-      const totalDevices = devices.length;
-      const onlineDevices = devices.filter(device => device.status === 'ONLINE').length;
-      const offlineDevices = devices.filter(device => device.status === 'OFFLINE').length;
+      const totalDevices = statusCounts.reduce((sum, s) => sum + s._count._all, 0);
+      const onlineDevices = statusCounts.find(s => s.status === 'ONLINE')?._count._all || 0;
+      const offlineDevices = statusCounts.find(s => s.status === 'OFFLINE')?._count._all || 0;
       
       // 活跃告警数量 - 仍然单独查询，但只在需要时执行
       const activeAlerts = await this.prisma.alert.count({
@@ -381,7 +379,7 @@ export class DashboardService {
     });
 
     // 为每个设备找到每个时间间隔的状态
-    deviceGroups.forEach((statuses, deviceId) => {
+    deviceGroups.forEach((statuses, _deviceId) => {
       // 按时间排序
       statuses.sort((a, b) => a.lastSeen.getTime() - b.lastSeen.getTime());
       

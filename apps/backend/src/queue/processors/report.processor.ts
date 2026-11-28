@@ -213,7 +213,7 @@ export class ReportProcessor {
         startDate.setHours(0, 0, 0, 0);
         endDate.setHours(23, 59, 59, 999);
         break;
-      case 'weekly':
+      case 'weekly': {
         // 获取本周的第一天（周一）
         const dayOfWeek = startDate.getDay();
         const diff = startDate.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
@@ -224,6 +224,7 @@ export class ReportProcessor {
         endDate.setDate(diff + 6);
         endDate.setHours(23, 59, 59, 999);
         break;
+      }
       case 'monthly':
         startDate.setDate(1);
         startDate.setHours(0, 0, 0, 0);
@@ -283,13 +284,15 @@ export class ReportProcessor {
   private async getDeviceStats(userId?: string) {
     const where = userId ? { userId } : {};
     
-    const total = await this.prisma.device.count({ where });
-    const online = await this.prisma.device.count({ 
-      where: { ...where, status: 'ONLINE' } 
+    const stats = await this.prisma.device.groupBy({
+      by: ['status'],
+      where,
+      _count: { _all: true },
     });
-    const offline = await this.prisma.device.count({ 
-      where: { ...where, status: 'OFFLINE' } 
-    });
+    
+    const total = stats.reduce((sum, s) => sum + s._count._all, 0);
+    const online = stats.find(s => s.status === 'ONLINE')?._count._all || 0;
+    const offline = stats.find(s => s.status === 'OFFLINE')?._count._all || 0;
     
     return {
       total,
@@ -314,19 +317,17 @@ export class ReportProcessor {
       ? { ...baseWhere, device: { userId } }
       : baseWhere;
     
-    const total = await this.prisma.alert.count({ where });
-    const critical = await this.prisma.alert.count({ 
-      where: { ...where, severity: 'CRITICAL' } 
+    const stats = await this.prisma.alert.groupBy({
+      by: ['severity'],
+      where,
+      _count: { _all: true },
     });
-    const error = await this.prisma.alert.count({ 
-      where: { ...where, severity: 'ERROR' } 
-    });
-    const warning = await this.prisma.alert.count({ 
-      where: { ...where, severity: 'WARNING' } 
-    });
-    const info = await this.prisma.alert.count({ 
-      where: { ...where, severity: 'INFO' } 
-    });
+    
+    const total = stats.reduce((sum, s) => sum + s._count._all, 0);
+    const critical = stats.find(s => s.severity === 'CRITICAL')?._count._all || 0;
+    const error = stats.find(s => s.severity === 'ERROR')?._count._all || 0;
+    const warning = stats.find(s => s.severity === 'WARNING')?._count._all || 0;
+    const info = stats.find(s => s.severity === 'INFO')?._count._all || 0;
     
     return {
       total,
@@ -385,7 +386,7 @@ export class ReportProcessor {
     
     // 根据数据类型构建不同的 where 条件
     switch (dataType) {
-      case 'metrics':
+      case 'metrics': {
         const metricWhere = userId 
           ? { ...baseWhere, device: { userId } }
           : baseWhere;
@@ -404,8 +405,9 @@ export class ReportProcessor {
           },
           orderBy: { timestamp: 'desc' },
         });
+      }
         
-      case 'alerts':
+      case 'alerts': {
         // Alert 模型有直接的 userId 字段，且使用 createdAt 而不是 timestamp
         const alertBaseWhere = {
           createdAt: {
@@ -432,8 +434,9 @@ export class ReportProcessor {
           },
           orderBy: { createdAt: 'desc' },
         });
+      }
         
-      case 'devices':
+      case 'devices': {
         // 对于设备，使用不同的查询条件
         const deviceWhere = userId 
           ? { userId, ...filters }
@@ -451,6 +454,7 @@ export class ReportProcessor {
           },
           orderBy: { createdAt: 'desc' },
         });
+      }
         
       default:
         throw new Error(`不支持的数据类型: ${dataType}`);
@@ -460,7 +464,7 @@ export class ReportProcessor {
   /**
    * 将数据转换为CSV格式
    */
-  private async convertToCSV(data: any, type: string): Promise<string> {
+  private async convertToCSV(data: any, _type: string): Promise<string> {
     if (!Array.isArray(data) || data.length === 0) {
       return '';
     }

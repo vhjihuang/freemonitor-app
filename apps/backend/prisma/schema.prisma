@@ -36,6 +36,7 @@ model Device {
   @@index([status])
   @@index([lastSeen])
   @@index([userId])
+  @@index([userId, isActive])
   @@index([deviceGroupId])
   @@index([ipAddress])
   @@index([hostname])
