@@ -10,7 +10,6 @@
     "lint:fix": "eslint . --fix",
     "docs:api": "cd apps/backend && npm run docs:generate",
     "docs:serve": "cd apps/backend && npm run docs:serve",
-    "docs:all": "node scripts/update-all-docs.cjs",
     "clean": "rimraf node_modules pnpm-lock.yaml && pnpm -r exec -- rimraf node_modules || true"
   },
   "devDependencies": {
