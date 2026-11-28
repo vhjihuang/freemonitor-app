@@ -2,7 +2,6 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Socket } from 'socket.io';
 import { DeviceMetricsDto, AlertNotificationDto } from './websocket.dtos';
 import { PrismaService } from '../../prisma/prisma.service';
-import { DatabaseFilters } from '@freemonitor/types';
 
 interface UserInfo {
   id: string;
@@ -213,17 +212,14 @@ export class WebSocketService implements OnModuleInit {
   }
 
   async subscribeToDevices(client: Socket, user: UserInfo, deviceIds: string[]) {
+    const authorizedDeviceIds = await this.validateDeviceAccessBatch(user.id, deviceIds);
+
     for (const deviceId of deviceIds) {
-      // 验证设备权限
-      const hasAccess = await this.validateDeviceAccess(user.id, deviceId);
-      if (!hasAccess) {
+      if (!authorizedDeviceIds.has(deviceId)) {
         throw new Error(`无权限订阅设备 ${deviceId}`);
       }
 
-      // 加入设备房间
       client.join(`device:${deviceId}`);
-      
-      // 记录订阅关系
       this.addSubscription(user.id, deviceId);
     }
 
@@ -285,15 +281,15 @@ export class WebSocketService implements OnModuleInit {
     }
 
     try {
-      const device = await this.prisma.device.findFirst({
+      const count = await this.prisma.device.count({
         where: {
           id: deviceId,
           userId: userId,
-          ...DatabaseFilters.activeDevice()
+          isActive: true,
         },
       });
 
-      const valid = !!device;
+      const valid = count > 0;
       this.setDeviceAccessCache(userId, deviceId, valid);
 
       if (!valid) {
@@ -307,19 +303,28 @@ export class WebSocketService implements OnModuleInit {
     }
   }
 
+  private async validateDeviceAccessBatch(userId: string, deviceIds: string[]): Promise<Set<string>> {
+    const devices = await this.prisma.device.findMany({
+      where: {
+        id: { in: deviceIds },
+        userId: userId,
+        isActive: true,
+      },
+      select: { id: true },
+    });
+    return new Set(devices.map(d => d.id));
+  }
+
   private async validateAlertAccess(userId: string, deviceId: string, alertId: string): Promise<boolean> {
     try {
-      // 首先验证设备权限
-      const hasDeviceAccess = await this.validateDeviceAccess(userId, deviceId);
-      if (!hasDeviceAccess) {
-        return false;
-      }
-
-      // 查询告警是否存在且属于该设备
       const alert = await this.prisma.alert.findFirst({
         where: {
           id: alertId,
-          deviceId: deviceId,
+          device: {
+            id: deviceId,
+            userId: userId,
+            isActive: true,
+          },
         },
       });
 
