@@ -8,9 +8,19 @@
 
 ## 1. 计划总览
 
-共六步。第 3 步内部拆五个切片。实际合并点十个。覆盖 42 个 HTTP 端点。
+共七步。第 3 步内部拆五个切片。实际合并点十一个。覆盖 43 个 HTTP 端点。
 
 每步一个分支。门禁全绿后合并到 `develop`。门禁不通过就丢弃分支。
+
+**第 0 步 `chore/contract-snapshot`**
+
+起点：`develop` 工作区干净。Postgres 与 Redis 可用。Nest 3001 可访问。
+
+做什么：固化契约快照工具。`scripts/contract/` 四个文件：端点清单、公共库、采集脚本、比对脚本。采集脚本的输出存 `/tmp/contract-snapshots/`，不入库。
+
+完成标准：`node scripts/contract/capture.mjs --port 3001` 输出 `captured 43/43`。`node scripts/contract/compare.mjs --a 3001 --b 3001` 输出 `43/43`。
+
+从第 3a 步起，每个切片的退出判据追加一条：`node scripts/contract/compare.mjs --b 3002 --only <本切片端点名>` 输出 `n/n`。已迁移端点在 3002 上的状态码与归一化响应体必须与 3001 完全一致。
 
 **第 1 步 `feat/hono-skeleton`**
 
@@ -107,7 +117,7 @@ git rev-parse --abbrev-ref HEAD
 | 1 | `pnpm --filter api typecheck` | 退出码 0 |
 | 2 | `curl -s localhost:3002/health` | `{"status":"ok"}` |
 | 3 | `curl -s -b <Nest 的 cookie> localhost:3002/api/v1/devices` | 返回设备列表 |
-| 4 | `curl -s -o /dev/null -w '%{http_code}' localhost:3001/api/v1/health` | `200` |
+| 4 | `curl -s -o /dev/null -w '%{http_code}' localhost:3001/api/v1/devices` | `200` |
 | 5 | `grep -rn "console\." apps/api/src/` | 为空 |
 | 6 | `grep -rnE '^\s*(//\|/\*)' apps/api/src/` | 为空 |
 | 7 | `git diff --stat apps/backend apps/frontend` | 为空 |
@@ -132,6 +142,19 @@ git rev-parse --abbrev-ref HEAD
 ---
 
 ## 5. 各步文件清单
+
+### 第 0 步
+
+新增：
+
+```text
+scripts/contract/endpoints.mjs  43 个端点清单，写端点用空 body 与不存在的 id，零数据变更
+scripts/contract/lib.mjs        请求、易变字段剥离、归一化、类型形态比对
+scripts/contract/capture.mjs    采集单端口快照到 /tmp/contract-snapshots/
+scripts/contract/compare.mjs    双端口比对，支持 --only 过滤，差异退出码 1
+```
+
+快照比对的归一化规则：剥离子树里的 `timestamp`、`traceId`、`executionTime`、`requestTime`、`durationMs`、`responseTime`、`latencyMs`、`time` 八个易变键；对象键排序后整值比对。dev 用户接口与 csrf-token 的值每次请求都变，只比字段类型形态（`shapeOnly`）。
 
 ### 第 1 步
 
@@ -168,13 +191,13 @@ apps/api/src/lib/schemas/device.ts 列表查询的 zod schema
 
 分五个分支。每片迁完必须删除对应的 Nest 代码，否则会出现两份实现。
 
-| 分支 | 迁移端点 |
-|---|---|
-| `feat/device-read` | `GET /devices`、`GET /devices/cursor`、`GET /devices/:id` |
-| `feat/device-write` | `POST /devices`、`PATCH /devices/:id`、`DELETE /devices/:id` |
-| `feat/metric` | `POST /devices/:id/metrics`、`GET /devices/metrics/list`、`GET /devices/metrics/cursor` |
-| `feat/alert` | 7 个告警端点 |
-| `feat/ws` | `websocket.gateway.ts` 的全部事件 |
+| 分支 | 迁移端点 | 比对过滤名 |
+|---|---|---|
+| `feat/device-read` | `GET /devices`、`GET /devices/cursor`、`GET /devices/:id` | `devices-list,devices-cursor,devices-detail` |
+| `feat/device-write` | `POST /devices`、`PATCH /devices/:id`、`DELETE /devices/:id` | `devices-create-invalid,devices-update-invalid,devices-delete-missing` |
+| `feat/metric` | `POST /devices/:id/metrics`、`GET /devices/metrics/list`、`GET /devices/metrics/cursor` | `metrics-create-invalid,metrics-list,metrics-cursor` |
+| `feat/alert` | 7 个告警端点 | `alerts-list,alerts-cursor,alerts-recent,alerts-acknowledge-invalid,alerts-acknowledge-bulk-invalid,alerts-resolve-invalid,alerts-resolve-bulk-invalid` |
+| `feat/ws` | `websocket.gateway.ts` 的全部事件 | 无 HTTP 判据，判据是 `madge --circular` 与 WS 手工回归 |
 
 ### 第 4 步
 
