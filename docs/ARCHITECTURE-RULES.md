@@ -779,7 +779,7 @@ AI Coding Agent 在修改代码前必须：
 |---|---|---|---|
 | 0 | — | 清场 | 已完成 |
 | 1 | `feat/hono-skeleton` | 新进程跑通只读接口 | 3002 返回真实设备数据；3001 不受影响 |
-| 2 | `feat/drizzle-schema` | 平移 7 模型 6 枚举 | 两套 ORM 读同一行，字段值相同 |
+| 2 | `feat/drizzle-schema` | 补齐剩余 6 模型与 6 枚举 | 两套 ORM 读同一行，字段值相同 |
 | 3 | `feat/device-read` 等 | 垂直切片 | 每片迁完删除对应 Nest 代码，前端不改 |
 | 4 | `feat/better-auth` | 替换三套认证 | 旧用户不改密码直接登录；WS 握手通过 |
 | 5 | `feat/hono-rpc-client` | 前端换 `hc` | 手写 API 层文件删除 |
@@ -837,6 +837,86 @@ git rev-parse --abbrev-ref HEAD
 2. 禁止用「结构合理」「逻辑正确」作判据。
 3. 每条判据写清期望值。
 4. 涉及数据的判据，期望值取自迁移前的真实响应。
+
+### 13.6 各步动作清单
+
+#### 第 1 步 `feat/hono-skeleton`
+
+新增文件：
+
+```text
+apps/api/package.json              依赖 hono、@hono/node-server、drizzle-orm、postgres、zod
+apps/api/tsconfig.json             strict 必须开启，供第 5 步 RPC 类型推导
+apps/api/src/index.ts              中间件顺序、路由挂载、onError
+apps/api/src/routes/device.ts      仅 GET /devices
+apps/api/src/services/device.ts    仅 listDevices
+apps/api/src/db/index.ts           Drizzle client
+apps/api/src/db/schema.ts          仅 Device 表
+apps/api/src/lib/logger.ts         JSON 输出，带 traceId
+apps/api/src/lib/errors.ts         BusinessError 与统一错误体
+apps/api/src/lib/schemas/device.ts 列表查询的 zod schema
+```
+
+修改文件：无。`pnpm-workspace.yaml` 已用 `apps/**` 通配。`turbo.json` 无需改动。
+
+本步只建一行表。Device 之外的 6 个模型留到第 2 步。目的是最快验证"新栈能读同一份数据"。
+
+#### 第 2 步 `feat/drizzle-schema`
+
+修改 `apps/api/src/db/schema.ts`，补齐 Metric、MetricHistory、Alert、User、DeviceGroup、RefreshToken 与 6 个枚举。
+
+新增 `apps/api/drizzle.config.ts`。
+
+约束照搬 `apps/backend/prisma/schema.prisma`：唯一索引、外键、默认值、`@@index` 全部保留。不许在这一步"顺手设计得更合理"。
+
+字段比对用一次性脚本 `apps/api/src/db/compare-fields.ts`。逐表逐字段比对两栈读出的值。脚本跑通后删除，不入库。
+
+#### 第 3 步 垂直切片
+
+分五个分支，顺序固定。每片迁完必须删除对应的 Nest 代码，否则会出现两份实现。
+
+| 分支 | 迁移端点 | 删除的 Nest 文件 |
+|---|---|---|
+| `feat/device-read` | `GET /devices`、`GET /devices/cursor`、`GET /devices/:id` | `device.controller.ts` 对应三个方法 |
+| `feat/device-write` | `POST /devices`、`PATCH /devices/:id`、`DELETE /devices/:id` | 对应方法，并修先查后写的竞态 |
+| `feat/metric` | `POST /devices/:id/metrics`、`GET /devices/metrics/list`、`GET /devices/metrics/cursor` | 对应方法 |
+| `feat/alert` | 7 个告警端点 | 对应方法 |
+| `feat/ws` | `websocket.gateway.ts` 的全部事件 | gateway 与 `metrics-publisher.service.ts` 的双向依赖 |
+
+URL、入参、出参必须与迁移前完全一致。前端一行不改。这是本阶段的硬约束。
+
+切片之间不许并行。上一片合并后才开下一片。
+
+#### 第 4 步 `feat/better-auth`
+
+新增：
+
+```text
+apps/api/src/auth/adapter.ts      唯一 import better-auth 的文件
+apps/api/src/db/schema.ts         增加 user、session、account、verification 四张表
+```
+
+删除：JWT 策略、`RefreshToken` 表与相关服务、令牌黑名单服务、双提交 CSRF 实现。
+
+**关键风险：现有密码哈希是 bcrypt，better-auth 用 scrypt。** 账号不能直接切换。做法是在登录钩子里判断：bcrypt 校验通过后，用 scrypt 重算并覆盖。一次登录完成一条升级。
+
+判据：迁移前创建的账号，用原密码登录成功。WS 握手用新 session cookie 通过。
+
+#### 第 5 步 `feat/hono-rpc-client`
+
+新增 `apps/frontend/src/lib/rpc.ts`，内容只有 `hc<AppType>()`。
+
+删除手写的 API 层：`deviceApi.ts` 及同类文件。React Query 的 hooks 保持不变。
+
+#### 第 6 步 `feat/remove-nest`
+
+删除 `apps/backend/` 整个目录。
+
+删除依赖：`@nestjs/*`、`prisma`、`@prisma/client`、`passport*`、`bcrypt`、`redis`、`ioredis`、`bull`、`class-validator`、`class-transformer`。
+
+修改部署配置：Railway、Dockerfile、CI 全部指向 `apps/api`。
+
+判据：`pnpm install` 后 `node_modules` 与迁移前体积对比有下降。CI 全绿。线上接口回归通过。
 
 ## 14. 最终工程原则
 
