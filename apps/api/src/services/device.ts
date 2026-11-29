@@ -52,7 +52,7 @@ export type DeviceListRow = {
 
 export type DeviceListResult = DeviceListRow[];
 
-const deviceListSelection = {
+export const deviceListSelection = {
   id: devices.id,
   name: devices.name,
   hostname: devices.hostname,

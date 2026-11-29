@@ -7,6 +7,7 @@ const VOLATILE_KEYS = new Set([
   "responseTime",
   "latencyMs",
   "time",
+  "stack",
 ])
 
 function stripVolatile(value) {

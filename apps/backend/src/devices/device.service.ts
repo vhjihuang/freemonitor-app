@@ -1,7 +1,5 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { CreateDeviceDto } from './dto/create-device.dto';
-import { UpdateDeviceDto } from './dto/update-device.dto';
 import { QueryDeviceCursorDto, QueryAlertCursorDto, QueryMetricCursorDto } from './dto/query-cursor.dto';
 import { User, Prisma, AlertSeverity, AlertType, DeviceStatus, DeviceType, AlertStatus } from '@prisma/client';
 import { NotFoundException, BusinessException } from '../common/exceptions/app.exception';
@@ -19,25 +17,6 @@ import { QueueService } from '../queue/queue.service';
 @Injectable()
 export class DeviceService {
   private readonly logger = new Logger(DeviceService.name);
-
-  static readonly SELECT = {
-    id: true,
-    name: true,
-    hostname: true,
-    ipAddress: true,
-    description: true,
-    type: true,
-    location: true,
-    tags: true,
-    status: true,
-    createdAt: true,
-    deviceGroup: {
-      select: {
-        id: true,
-        name: true,
-      },
-    },
-  };
 
   static readonly METRIC_HISTORY_SELECT = {
     id: true,
@@ -204,174 +183,6 @@ export class DeviceService {
     }
   }
 
-  async create(createDeviceDto: CreateDeviceDto, user: User) {
-    this.validateUser(user);
-    await this.validateDeviceGroup(createDeviceDto.deviceGroupId);
-
-    try {
-      // 计算实际要使用的hostname（如果为空则使用设备名称）
-      const actualHostname = createDeviceDto.hostname || createDeviceDto.name;
-
-      // 检查是否存在同名的活跃设备
-      const existingActiveDevice = await this.prisma.device.findFirst({
-        where: {
-          OR: [{ ipAddress: createDeviceDto.ipAddress }, { hostname: actualHostname }],
-          userId: user.id,
-          isActive: true,
-        },
-      });
-
-      if (existingActiveDevice) {
-        // 如果找到现有活跃设备，抛出异常
-        if (existingActiveDevice.ipAddress === createDeviceDto.ipAddress) {
-          throw new BusinessException("设备 IP 地址已存在");
-        }
-        if (existingActiveDevice.hostname === actualHostname) {
-          throw new BusinessException("设备主机名已存在");
-        }
-      }
-
-      // 检查是否存在同名的软删除设备
-      const existingInactiveDevice = await this.prisma.device.findFirst({
-        where: {
-          OR: [{ ipAddress: createDeviceDto.ipAddress }, { hostname: actualHostname }],
-          userId: user.id,
-          isActive: false,
-        },
-      });
-
-      // 如果存在同名的软删除设备，先物理删除它们以避免唯一性约束冲突
-      if (existingInactiveDevice) {
-        await this.prisma.device.delete({
-          where: {
-            id: existingInactiveDevice.id,
-          },
-        });
-
-        this.logger.log("已删除同名的软删除设备", {
-          deletedDeviceId: existingInactiveDevice.id,
-          userId: user.id,
-          hostname: actualHostname,
-          ipAddress: createDeviceDto.ipAddress,
-        });
-      }
-
-      const device = await this.prisma.device.create({
-        data: {
-          name: createDeviceDto.name,
-          hostname: createDeviceDto.hostname ?? createDeviceDto.name,
-          ipAddress: createDeviceDto.ipAddress,
-          description: createDeviceDto.description,
-          type: createDeviceDto.type,
-          location: createDeviceDto.location,
-          tags: Array.isArray(createDeviceDto.tags) ? createDeviceDto.tags : [],
-          userId: user.id,
-          deviceGroupId: createDeviceDto.deviceGroupId ?? null,
-        },
-        select: DeviceService.SELECT,
-      });
-
-      this.logger.log("设备创建成功", {
-        deviceId: device.id,
-        userId: user.id,
-        name: device.name,
-        ipAddress: device.ipAddress,
-      });
-
-      return device;
-    } catch (error) {
-      this.handlePrismaError(error, createDeviceDto, user);
-
-      throw error;
-    }
-  }
-
-  async update(id: string, updateDeviceDto: UpdateDeviceDto, userId: string) {
-    const device = await this.prisma.device.findFirst({
-      where: { id, userId },
-    });
-    if (!device) {
-      throw new NotFoundException("Device", id);
-    }
-
-    // 检查更新的设备是否与其他活跃设备冲突
-    if ((updateDeviceDto.ipAddress && updateDeviceDto.ipAddress !== device.ipAddress) || 
-        (updateDeviceDto.hostname && updateDeviceDto.hostname !== device.hostname)) {
-      const existingActiveDevice = await this.prisma.device.findFirst({
-        where: {
-          id: { not: id }, // 排除当前设备
-          OR: [
-            (updateDeviceDto.ipAddress && updateDeviceDto.ipAddress !== device.ipAddress) ? { ipAddress: updateDeviceDto.ipAddress } : undefined,
-            (updateDeviceDto.hostname && updateDeviceDto.hostname !== device.hostname) ? { hostname: updateDeviceDto.hostname } : undefined
-          ].filter(Boolean) as Prisma.DeviceWhereInput['OR'],
-          userId: userId,
-          ...DatabaseFilters.activeDevice()
-        }
-      });
-
-      if (existingActiveDevice) {
-        if (updateDeviceDto.ipAddress && updateDeviceDto.ipAddress !== device.ipAddress && existingActiveDevice.ipAddress === updateDeviceDto.ipAddress) {
-          throw new BusinessException("设备 IP 地址已存在");
-        }
-        if (updateDeviceDto.hostname && updateDeviceDto.hostname !== device.hostname && existingActiveDevice.hostname === updateDeviceDto.hostname) {
-          throw new BusinessException("设备主机名已存在");
-        }
-      }
-    }
-
-    // 记录设备状态变更（如果状态变更）
-    const isStatusChanged = updateDeviceDto.status && updateDeviceDto.status !== device.status;
-
-    const updatedDevice = await this.prisma.device.update({
-      where: { id: device.id },
-      data: {
-        name: updateDeviceDto.name,
-        hostname: updateDeviceDto.hostname || updateDeviceDto.name || device.hostname,
-        description: updateDeviceDto.description,
-        type: updateDeviceDto.type,
-        status: updateDeviceDto.status,
-        ipAddress: updateDeviceDto.ipAddress,
-        location: updateDeviceDto.location,
-        tags: {
-          set: updateDeviceDto.tags ?? [],
-        },
-        deviceGroupId: updateDeviceDto.deviceGroupId ?? null,
-      },
-      select: DeviceService.SELECT,
-    });
-
-    this.logger.log('设备更新成功', { 
-      deviceId: updatedDevice.id, 
-      updatedFields: Object.keys(updateDeviceDto) 
-    });
-
-    // 如果状态变更，需要触发缓存失效
-    if (isStatusChanged) {
-      // 发送事件或通知前端清除缓存
-      // 这里是简化实现，实际项目中应该有更完善的缓存失效机制
-      console.log(`设备状态变更: ${device.id} 从 ${device.status} 变为 ${updateDeviceDto.status}`);
-    }
-
-    return updatedDevice;
-  }
-
-  async softDelete(id: string, userId: string) {
-    const device = await this.prisma.device.findFirst({
-      where: { id, userId },
-    });
-
-    if (!device) {
-      throw new NotFoundException("Device", id);
-    }
-
-    return this.prisma.device.update({
-      where: { id, userId: userId, ...DatabaseFilters.activeDevice() },
-      data: {
-        isActive: false,
-      },
-    });
-  }
-
   async heartbeat(id: string, userId: string): Promise<void> {
     try {
       await this.prisma.device.update({
@@ -392,54 +203,6 @@ export class DeviceService {
       }
       throw error;
     }
-  }
-
-  private validateUser(user: User): asserts user is Required<User> {
-    if (!user?.id) {
-      throw new BusinessException("用户信息无效");
-    }
-  }
-
-  private async validateDeviceGroup(deviceGroupId?: string) {
-    if (!deviceGroupId) return;
-
-    const group = await this.prisma.deviceGroup.findUnique({
-      where: { id: deviceGroupId, isActive: true },
-    });
-
-    if (!group) {
-      throw new NotFoundException(`设备组不存在或已禁用: ${deviceGroupId}`);
-    }
-  }
-
-  private handlePrismaError(error: unknown, dto: CreateDeviceDto, user: User) {
-    if (!(error instanceof Prisma.PrismaClientKnownRequestError)) {
-      return;
-    }
-
-    this.logger.error("创建设备失败（Prisma 错误）", {
-      userId: user.id,
-      ipAddress: dto.ipAddress,
-      name: dto.name,
-      errorCode: error.code,
-      meta: error.meta,
-    });
-
-    if (error.code === "P2002") {
-      const target = error.meta?.target;
-      const fields = Array.isArray(target) ? target : [target].filter(Boolean);
-
-      if (fields.includes("ipAddress")) {
-        throw new BusinessException("设备 IP 地址已存在");
-      }
-      if (fields.includes("hostname")) {
-        throw new BusinessException("设备主机名已存在");
-      }
-      throw new BusinessException("数据唯一性冲突");
-    }
-
-    // 处理其他Prisma错误
-    throw new BusinessException("创建设备失败");
   }
 
   async queryAlerts(query: QueryAlertDto, userId: string) {
