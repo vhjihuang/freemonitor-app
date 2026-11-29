@@ -1,10 +1,14 @@
 import { Hono } from "hono";
 import { BusinessError } from "../lib/errors";
 import { deviceCursorQuerySchema, deviceListQuerySchema, parseCreateDeviceBody, parseUpdateDeviceBody } from "../lib/schemas/device";
+import { parseMetricCreateBody, parseMetricCursorQuery, parseMetricListQuery } from "../lib/schemas/metric";
 import { getDeviceDetail, listDevices, listDevicesByCursor } from "../services/device";
 import { createDevice, softDeleteDevice, updateDevice } from "../services/device-write";
+import { listMetrics, listMetricsByCursor } from "../services/metric";
+import { createMetric } from "../services/metric-write";
 
 const DEV_USER_ID = "cmfqn1ylt00003zqng31cyqtj";
+const DEVICE_METRIC_ID_MISMATCH_MESSAGE = "设备ID不匹配";
 
 function parseQueryListMessage(issues: { message: string }[]): string {
   return issues.map((issue) => issue.message).join("; ");
@@ -70,4 +74,24 @@ export const deviceRoutes = new Hono()
   .delete("/devices/:id", async (context) => {
     const data = await softDeleteDevice(DEV_USER_ID, context.req.param("id"));
     return context.json(toSuccessResponse(context, data));
+  })
+  .get("/devices/metrics/list", async (context) => {
+    const query = parseMetricListQuery(context.req.query());
+    const data = await listMetrics(DEV_USER_ID, query);
+    return context.json(toSuccessResponse(context, data));
+  })
+  .get("/devices/metrics/cursor", async (context) => {
+    const query = parseMetricCursorQuery(context.req.query());
+    const data = await listMetricsByCursor(DEV_USER_ID, query);
+    return context.json(toSuccessResponse(context, data));
+  })
+  .post("/devices/:id/metrics", async (context) => {
+    const payload = await context.req.json().catch(() => ({}));
+    const body = parseMetricCreateBody(payload);
+    const hasMatchingDeviceId = context.req.param("id") === body.deviceId;
+    if (!hasMatchingDeviceId) {
+      throw new BusinessError("BAD_REQUEST", DEVICE_METRIC_ID_MISMATCH_MESSAGE, 400);
+    }
+    const data = await createMetric(DEV_USER_ID, body);
+    return context.json(toSuccessResponse(context, data, 201), 201);
   });

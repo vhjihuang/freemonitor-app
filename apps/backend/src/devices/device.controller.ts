@@ -2,7 +2,7 @@
 import { Controller, Post, Body, UseGuards, Req, Logger, Get, Param, HttpCode, HttpStatus, BadRequestException, Query } from "@nestjs/common";
 import { Request } from 'express';
 import { ApiTags, ApiOperation, ApiBearerAuth } from "@nestjs/swagger";
-import { QueryAlertCursorDto, QueryMetricCursorDto } from './dto/query-cursor.dto';
+import { QueryAlertCursorDto } from './dto/query-cursor.dto';
 import { DeviceService } from "./device.service";
 import { User } from "@prisma/client";
 import { ApiCommonResponses } from "../common/decorators/api-common-responses.decorator";
@@ -10,10 +10,8 @@ import { DevAuthGuard } from "../auth/guards/dev-auth.guard";
 import { RolesGuard } from "../auth/guards/roles.guard";
 import { Roles } from "../auth/decorators/roles.decorator";
 import { Role } from "@freemonitor/types";
-import { CreateMetricDto } from './dto/create-metric.dto';
 import { CreateAlertDto } from './dto/create-alert.dto';
 import { QueryAlertDto } from './dto/query-alert.dto';
-import { QueryMetricDto } from './dto/query-metric.dto';
 import { AcknowledgeAlertDto, BulkAcknowledgeAlertDto, ResolveAlertDto, BulkResolveAlertDto } from './dto/acknowledge-alert.dto';
 
 interface RequestWithUser extends Request {
@@ -28,29 +26,6 @@ export class DeviceController {
   private readonly logger = new Logger(DeviceController.name);
 
   constructor(private readonly deviceService: DeviceService) {}
-
-  @Post(":id/metrics")
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: "上报设备指标" })
-  @ApiCommonResponses()
-  @Roles(Role.ADMIN, Role.OPERATOR, Role.USER) // 所有认证用户都可以上报设备指标
-  async createMetric(
-    @Param("id") id: string,
-    @Body() dto: CreateMetricDto,
-    @Req() req: RequestWithUser
-  ) {
-    // 验证设备ID与DTO中的设备ID是否一致
-    if (id !== dto.deviceId) {
-      throw new BadRequestException('设备ID不匹配');
-    }
-    
-    this.logger.log(`设备 ${id} 正在上报指标`);
-    
-    const metric = await this.deviceService.createMetric(dto, req.user?.id);
-    
-    this.logger.log(`设备 ${id} 指标上报成功`);
-    return metric;
-  }
 
   @Post(":id/alerts")
   @HttpCode(HttpStatus.CREATED)
@@ -223,52 +198,11 @@ export class DeviceController {
       req.user?.id,
     );
 
-    this.logger.log('批量告警解决成功', { 
-      resolvedCount: result.length, 
-      userId: req.user?.id 
+    this.logger.log('批量告警解决成功', {
+      resolvedCount: result.length,
+      userId: req.user?.id
     });
-    
-    return result;
-  }
 
-  @Get('metrics/list')
-  @ApiOperation({ summary: '查询指标列表' })
-  @ApiCommonResponses()
-  async queryMetrics(
-    @Query() query: QueryMetricDto,
-    @Req() req: RequestWithUser
-  ) {
-    this.logger.log('查询指标列表', { query, userId: req.user?.id });
-    
-    const result = await this.deviceService.queryMetrics(query, req.user?.id);
-    
-    this.logger.log('指标列表查询成功', { 
-      count: result.data.length, 
-      total: result.total,
-      page: query.page,
-      limit: query.limit
-    });
-    
-    return result;
-  }
-
-  @Get('metrics/cursor')
-  @ApiOperation({ summary: '使用游标分页查询指标列表' })
-  @ApiCommonResponses()
-  async queryMetricsByCursor(
-    @Query() query: QueryMetricCursorDto,
-    @Req() req: RequestWithUser
-  ) {
-    this.logger.log('使用游标分页查询指标列表', { query, userId: req.user?.id });
-    
-    const result = await this.deviceService.queryMetricsByCursor(query, req.user?.id);
-    
-    this.logger.log('指标游标列表查询成功', { 
-      count: result.items.length, 
-      hasMore: result.hasMore,
-      limit: query.limit
-    });
-    
     return result;
   }
 }
