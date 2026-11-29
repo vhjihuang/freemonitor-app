@@ -5,6 +5,7 @@ import { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { BusinessError, toErrorResponse } from "./lib/errors";
 import { createLogger, requestTraceStorage } from "./lib/logger";
+import { authRoutes } from "./routes/auth";
 import { deviceRoutes } from "./routes/device";
 import { initializeWebSocketGateway } from "./ws/gateway";
 
@@ -43,6 +44,7 @@ app.onError((error, context) => {
 app.get("/health", (context) => context.json({ status: "ok" }));
 
 app.route("/api/v1", deviceRoutes);
+app.route("/api/v1", authRoutes);
 
 const port = Number(process.env.PORT) || 3002;
 

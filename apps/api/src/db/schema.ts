@@ -250,26 +250,66 @@ export const alerts = pgTable("alerts", {
   }).onDelete("set null").onUpdate("cascade"),
 ]);
 
-export const refreshTokens = pgTable("refresh_tokens", {
+export const authUser = pgTable("user", {
   id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  emailVerified: boolean("emailVerified").notNull().default(false),
+  image: text("image"),
+  createdAt: timestamp("createdAt", { precision: 3 }).notNull(),
+  updatedAt: timestamp("updatedAt", { precision: 3 }).notNull(),
+  role: text("role").notNull().default("USER"),
+}, (table) => [
+  unique("user_email_key").on(table.email),
+]);
+
+export const authSession = pgTable("session", {
+  id: text("id").primaryKey(),
+  expiresAt: timestamp("expiresAt", { precision: 3 }).notNull(),
   token: text("token").notNull(),
-  userId: text("userId").notNull(),
+  createdAt: timestamp("createdAt", { precision: 3 }).notNull(),
+  updatedAt: timestamp("updatedAt", { precision: 3 }).notNull(),
   ipAddress: text("ipAddress"),
   userAgent: text("userAgent"),
-  expiresAt: timestamp("expiresAt", { precision: 3 }).notNull(),
-  revoked: boolean("revoked").notNull().default(false),
-  createdAt: timestamp("createdAt", { precision: 3 }).notNull().defaultNow(),
-  updatedAt: timestamp("updatedAt", { precision: 3 }).notNull(),
+  userId: text("userId").notNull(),
 }, (table) => [
-  unique("refresh_tokens_token_key").on(table.token),
-  index("refresh_tokens_userId_idx").on(table.userId),
-  index("refresh_tokens_expiresAt_idx").on(table.expiresAt),
-  index("refresh_tokens_revoked_idx").on(table.revoked),
-  index("refresh_tokens_userId_revoked_idx").on(table.userId, table.revoked),
-  index("refresh_tokens_token_revoked_idx").on(table.token, table.revoked),
+  unique("session_token_key").on(table.token),
+  index("session_userId_idx").on(table.userId),
   foreignKey({
-    name: "refresh_tokens_userId_fkey",
+    name: "session_userId_fkey",
     columns: [table.userId],
-    foreignColumns: [users.id],
+    foreignColumns: [authUser.id],
   }).onDelete("cascade").onUpdate("cascade"),
 ]);
+
+export const authAccount = pgTable("account", {
+  id: text("id").primaryKey(),
+  accountId: text("accountId").notNull(),
+  providerId: text("providerId").notNull(),
+  userId: text("userId").notNull(),
+  accessToken: text("accessToken"),
+  refreshToken: text("refreshToken"),
+  idToken: text("idToken"),
+  accessTokenExpiresAt: timestamp("accessTokenExpiresAt", { precision: 3 }),
+  refreshTokenExpiresAt: timestamp("refreshTokenExpiresAt", { precision: 3 }),
+  scope: text("scope"),
+  password: text("password"),
+  createdAt: timestamp("createdAt", { precision: 3 }).notNull(),
+  updatedAt: timestamp("updatedAt", { precision: 3 }).notNull(),
+}, (table) => [
+  index("account_userId_idx").on(table.userId),
+  foreignKey({
+    name: "account_userId_fkey",
+    columns: [table.userId],
+    foreignColumns: [authUser.id],
+  }).onDelete("cascade").onUpdate("cascade"),
+]);
+
+export const authVerification = pgTable("verification", {
+  id: text("id").primaryKey(),
+  identifier: text("identifier").notNull(),
+  value: text("value").notNull(),
+  expiresAt: timestamp("expiresAt", { precision: 3 }).notNull(),
+  createdAt: timestamp("createdAt", { precision: 3 }),
+  updatedAt: timestamp("updatedAt", { precision: 3 }),
+});
