@@ -4,19 +4,21 @@ import { PrismaModule } from '../../prisma/prisma.module';
 import { AppLoggerService } from './services/logger.service';
 import { HttpExceptionFilter, AllExceptionsFilter } from './filters/http-exception.filter';
 import { ResponseInterceptor } from './interceptors/response.interceptor';
-import { CsrfController } from './csrf.controller';
 import { TraceIdMiddleware } from './middleware/trace-id.middleware';
 import { PrismaConnectionMonitor } from './services/prisma-connection-monitor.service';
+import { DevAuthGuard } from '../auth/guards/dev-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
 
 @Global()
 @Module({
   imports: [PrismaModule],
-  controllers: [CsrfController],
   providers: [
     AppLoggerService,
     TraceIdMiddleware,
     ResponseInterceptor,
     PrismaConnectionMonitor,
+    DevAuthGuard,
+    RolesGuard,
     {
       provide: APP_FILTER,
       useClass: AllExceptionsFilter,
@@ -30,6 +32,6 @@ import { PrismaConnectionMonitor } from './services/prisma-connection-monitor.se
       useClass: ResponseInterceptor,
     },
   ],
-  exports: [AppLoggerService, TraceIdMiddleware, ResponseInterceptor, PrismaConnectionMonitor]
+  exports: [AppLoggerService, TraceIdMiddleware, ResponseInterceptor, PrismaConnectionMonitor, DevAuthGuard, RolesGuard]
 })
 export class CommonModule {}

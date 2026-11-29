@@ -1,11 +1,24 @@
 import type { Server as HttpServer } from "node:http";
 import { Server, type Socket } from "socket.io";
+import { getSessionFromCookieHeader } from "../auth/adapter";
 import { createLogger } from "../lib/logger";
 import {
   clearDeviceAccessCacheForUser,
   validateAlertAccess,
   validateDeviceAccess,
 } from "./device-access";
+import {
+  buildDeviceRoomName,
+  handleDeviceSubscribe,
+  handleDeviceUnsubscribe,
+  handleMetricsStart,
+  handleMetricsStatus,
+  handleMetricsStop,
+  hasActiveMetricsSubscribers,
+  removeMetricsSubscriber,
+  resolveMetricsDeviceId,
+  setMetricsPublisher,
+} from "./metrics-events";
 import { createMetricsPublisher, type MetricsPublisher } from "./publisher";
 import {
   acknowledgeSocketEvent,
@@ -16,7 +29,6 @@ import {
 import type { DeviceMetricsBroadcast } from "./system-metrics";
 
 const DEV_SOCKET_USER_ID = "dev-user-id";
-const DEFAULT_METRICS_DEVICE_ID = "local-dev-machine";
 const ACTIVITY_CLEANUP_INTERVAL_MS = 60000;
 const ACTIVITY_TIMEOUT_MS = 1800000;
 const METRICS_PROCESS_DELAY_MS = 10;
@@ -52,21 +64,11 @@ type AlertTriggerEventData = {
 
 const logger = createLogger("ws");
 const connectedClients = new Map<string, ConnectedClientEntry>();
-const metricsSubscribers = new Map<string, Set<string>>();
-let metricsPublisher: MetricsPublisher | null = null;
 let activityCleanupTimer: NodeJS.Timeout | null = null;
 let socketServer: Server | null = null;
 
 function sleep(durationMs: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, durationMs));
-}
-
-function resolveMetricsDeviceId(): string {
-  return process.env.METRICS_DEVICE_ID || DEFAULT_METRICS_DEVICE_ID;
-}
-
-function buildDeviceRoomName(deviceId: string): string {
-  return `device:${deviceId}`;
 }
 
 function buildUserRoomName(userId: string): string {
@@ -86,6 +88,18 @@ function isAuthenticatedDevelopmentEnvironment(): boolean {
 }
 
 async function authenticateSocket(client: Socket, next: (error?: Error) => void): Promise<void> {
+  const session = await getSessionFromCookieHeader(client.handshake.headers.cookie);
+  if (session) {
+    client.data.user = {
+      id: session.user.id,
+      email: session.user.email,
+      name: session.user.name,
+      role: session.user.role,
+    };
+    client.data.deviceId = resolveMetricsDeviceId();
+    next();
+    return;
+  }
   if (isAuthenticatedDevelopmentEnvironment()) {
     client.data.user = { id: DEV_SOCKET_USER_ID };
     client.data.deviceId = resolveMetricsDeviceId();
@@ -127,22 +141,6 @@ function handleClientDisconnect(client: Socket): void {
     clearDeviceAccessCacheForUser(socketUser.id);
   }
   logger.info("socket disconnected", { socketId: client.id });
-}
-
-function removeMetricsSubscriber(socketId: string): void {
-  for (const [deviceId, deviceSubscribers] of metricsSubscribers) {
-    if (!deviceSubscribers.delete(socketId)) {
-      continue;
-    }
-    if (deviceSubscribers.size === 0) {
-      metricsSubscribers.delete(deviceId);
-      metricsPublisher?.stopPublishing();
-    }
-  }
-}
-
-function hasActiveMetricsSubscribers(): boolean {
-  return metricsSubscribers.size > 0;
 }
 
 function cleanupInactiveClients(): void {
@@ -203,118 +201,6 @@ async function handleAlertTriggerEvent(client: Socket, data: AlertTriggerEventDa
   await sleep(ALERT_PROCESS_DELAY_MS);
   socketServer?.emit("alert:notification", data);
   return { event: "alert:trigger", data: "success" };
-}
-
-function extractDeviceIdList(data: unknown): string[] {
-  const rawDeviceIds = Array.isArray((data as { deviceIds?: unknown })?.deviceIds)
-    ? (data as { deviceIds: unknown[] }).deviceIds
-    : [(data as { deviceIds?: unknown })?.deviceIds];
-  return rawDeviceIds.filter((deviceId): deviceId is string => typeof deviceId === "string");
-}
-
-function handleDeviceSubscribe(client: Socket, data: unknown): {
-  event: string;
-  data: string;
-  subscribedDevices: string[];
-} {
-  const rawDeviceIds = extractDeviceIdList(data);
-  const deviceIds = rawDeviceIds.filter((deviceId) => deviceId.trim() !== "");
-  const targetDeviceIds = deviceIds.length > 0 ? deviceIds : [resolveMetricsDeviceId()];
-  for (const deviceId of targetDeviceIds) {
-    client.join(buildDeviceRoomName(deviceId));
-  }
-  return {
-    event: "device:subscribe",
-    data: "success",
-    subscribedDevices: targetDeviceIds,
-  };
-}
-
-function handleDeviceUnsubscribe(client: Socket, data: unknown): {
-  event: string;
-  data: string;
-  unsubscribedDevices: string[];
-} {
-  const deviceIds = extractDeviceIdList(data);
-  for (const deviceId of deviceIds) {
-    client.leave(buildDeviceRoomName(deviceId));
-  }
-  return {
-    event: "device:unsubscribe",
-    data: "success",
-    unsubscribedDevices: deviceIds,
-  };
-}
-
-function resolveMetricsDeviceIdFromPayload(data: unknown): string {
-  const payloadDeviceId = (data as { deviceId?: unknown } | undefined)?.deviceId;
-  const hasValidDeviceId = typeof payloadDeviceId === "string" && payloadDeviceId.trim() !== "";
-  return hasValidDeviceId ? payloadDeviceId : resolveMetricsDeviceId();
-}
-
-function handleMetricsStart(client: Socket, data: unknown): {
-  event: string;
-  data: string;
-  deviceId: string;
-  message: string;
-} {
-  const deviceId = resolveMetricsDeviceIdFromPayload(data);
-  const deviceSubscribers = metricsSubscribers.get(deviceId) ?? new Set<string>();
-  deviceSubscribers.add(client.id);
-  metricsSubscribers.set(deviceId, deviceSubscribers);
-  client.join(buildDeviceRoomName(deviceId));
-  metricsPublisher?.startPublishing();
-  const response = {
-    event: "metrics:start",
-    data: "success",
-    deviceId,
-    message: "Metrics streaming started",
-  };
-  client.emit("metrics:start", response);
-  return response;
-}
-
-function handleMetricsStop(client: Socket, data: unknown): {
-  event: string;
-  data: string;
-  deviceId: string;
-  message: string;
-} {
-  const deviceId = resolveMetricsDeviceIdFromPayload(data);
-  const deviceSubscribers = metricsSubscribers.get(deviceId);
-  if (deviceSubscribers !== undefined) {
-    deviceSubscribers.delete(client.id);
-    if (deviceSubscribers.size === 0) {
-      metricsSubscribers.delete(deviceId);
-      metricsPublisher?.stopPublishing();
-    }
-  }
-  client.leave(buildDeviceRoomName(deviceId));
-  const response = {
-    event: "metrics:stop",
-    data: "success",
-    deviceId,
-    message: "Metrics streaming stopped",
-  };
-  client.emit("metrics:stop", response);
-  return response;
-}
-
-function handleMetricsStatus(client: Socket, data: unknown): {
-  event: string;
-  data: string;
-  deviceId: string;
-  subscriberCount: number;
-} {
-  const deviceId = resolveMetricsDeviceIdFromPayload(data);
-  const deviceSubscribers = metricsSubscribers.get(deviceId);
-  const isStreaming = deviceSubscribers !== undefined && deviceSubscribers.size > 0;
-  return {
-    event: "metrics:status",
-    data: isStreaming ? "streaming" : "stopped",
-    deviceId,
-    subscriberCount: deviceSubscribers?.size ?? 0,
-  };
 }
 
 function handlePing(client: Socket, acknowledge: SocketAcknowledge | undefined): void {
@@ -383,11 +269,12 @@ export function initializeWebSocketGateway(httpServer: HttpServer): Server {
     pingInterval: PING_INTERVAL_MS,
   });
   socketServer = io;
-  metricsPublisher = createMetricsPublisher(
+  const metricsPublisher: MetricsPublisher = createMetricsPublisher(
     { broadcastDeviceMetrics },
     hasActiveMetricsSubscribers,
     (message) => logger.info(message)
   );
+  setMetricsPublisher(metricsPublisher);
   io.use(authenticateSocket);
   io.on("connection", (client: Socket) => {
     handleNewConnection(client);

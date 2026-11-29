@@ -7,7 +7,6 @@ import { DevicesModule } from "./devices/device.module";
 import { HealthModule } from "./health/health.module";
 import { SecurityModule } from "./security/security.module";
 import { DashboardModule } from "./dashboard/dashboard.module";
-import { AuthModule } from "./auth/auth.module";
 import { ConfigModule } from "@nestjs/config";
 import { ScheduleModule } from "@nestjs/schedule";
 import { jwtConfig, devUserConfig } from "./config/jwt.config";
@@ -17,8 +16,6 @@ import { DevelopmentModule } from "./development/development.module";
 import { developmentConfig } from "./config/development.config";
 import { RequestLoggerMiddleware } from "./common/middleware/request-logger.middleware";
 import { TraceIdMiddleware } from "./common/middleware/trace-id.middleware";
-import { CsrfModule } from "./common/csrf.module";
-import { ThrottlerModule } from "@nestjs/throttler";
 import { QueueModule } from "./queue/queue.module";
 
 @Module({
@@ -30,25 +27,9 @@ import { QueueModule } from "./queue/queue.module";
     DevicesModule,
     HealthModule,
     SecurityModule,
-    AuthModule,
     DashboardModule,
     NotificationModule,
     DevelopmentModule,
-    CsrfModule,
-    ThrottlerModule.forRoot({
-      throttlers: [
-        {
-          name: "auth",
-          ttl: 60000,
-          limit: 10,
-        },
-        {
-          name: "short",
-          ttl: 1000,
-          limit: 3,
-        }
-      ],
-    }),
     ConfigModule.forRoot({
       load: [jwtConfig, devUserConfig, developmentConfig],
       isGlobal: true,
