@@ -1,8 +1,7 @@
 // apps/backend/src/device/device.controller.ts
-import { Controller, Post, Body, UseGuards, Req, Logger, Get, Param, HttpCode, HttpStatus, BadRequestException, Query } from "@nestjs/common";
+import { Controller, Post, Body, UseGuards, Req, Logger, Param, HttpCode, HttpStatus, BadRequestException } from "@nestjs/common";
 import { Request } from 'express';
 import { ApiTags, ApiOperation, ApiBearerAuth } from "@nestjs/swagger";
-import { QueryAlertCursorDto } from './dto/query-cursor.dto';
 import { DeviceService } from "./device.service";
 import { User } from "@prisma/client";
 import { ApiCommonResponses } from "../common/decorators/api-common-responses.decorator";
@@ -11,8 +10,6 @@ import { RolesGuard } from "../auth/guards/roles.guard";
 import { Roles } from "../auth/decorators/roles.decorator";
 import { Role } from "@freemonitor/types";
 import { CreateAlertDto } from './dto/create-alert.dto';
-import { QueryAlertDto } from './dto/query-alert.dto';
-import { AcknowledgeAlertDto, BulkAcknowledgeAlertDto, ResolveAlertDto, BulkResolveAlertDto } from './dto/acknowledge-alert.dto';
 
 interface RequestWithUser extends Request {
   user?: User;
@@ -48,161 +45,5 @@ export class DeviceController {
     
     this.logger.log(`设备 ${id} 告警上报成功`);
     return alert;
-  }
-
-  @Get('alerts/list')
-  @ApiOperation({ summary: '查询告警列表' })
-  @ApiCommonResponses()
-  @Roles(Role.ADMIN, Role.OPERATOR, Role.USER) // 所有认证用户都可以查询告警列表
-  async queryAlerts(
-    @Query() query: QueryAlertDto,
-    @Req() req: RequestWithUser
-  ) {
-    this.logger.log('查询告警列表', { query, userId: req.user?.id });
-    
-    const result = await this.deviceService.queryAlerts(query, req.user?.id);
-    
-    this.logger.log('告警列表查询成功', { 
-      count: result.data.length, 
-      total: result.total,
-      page: query.page,
-      limit: query.limit
-    });
-    
-    return result;
-  }
-
-  @Get('alerts/cursor')
-  @ApiOperation({ summary: '使用游标分页查询告警列表' })
-  @ApiCommonResponses()
-  @Roles(Role.ADMIN, Role.OPERATOR, Role.USER) // 所有认证用户都可以查询告警列表
-  async queryAlertsByCursor(
-    @Query() query: QueryAlertCursorDto,
-    @Req() req: RequestWithUser
-  ) {
-    this.logger.log('使用游标分页查询告警列表', { query, userId: req.user?.id });
-    
-    const result = await this.deviceService.queryAlertsByCursor(query, req.user?.id);
-    
-    this.logger.log('告警游标列表查询成功', { 
-      count: result.items.length, 
-      hasMore: result.hasMore,
-      limit: query.limit
-    });
-    
-    return result;
-  }
-
-  @Get('alerts/recent')
-  @ApiOperation({ summary: '获取最近告警' })
-  @ApiCommonResponses()
-  @Roles(Role.ADMIN, Role.OPERATOR, Role.USER) // 所有认证用户都可以获取最近告警
-  async getRecentAlerts(
-    @Query('limit') limit: number = 10,
-    @Req() req: RequestWithUser
-  ) {
-    this.logger.log('获取最近告警', { userId: req.user?.id, limit });
-    
-    // 使用现有的queryAlerts方法，预设参数以获取最近的告警
-    const query: QueryAlertDto = {
-      page: 1,
-      limit: Math.min(limit, 50), // 限制最大返回50条记录
-      sortBy: 'createdAt',
-      sortOrder: 'desc'
-    };
-    
-    const result = await this.deviceService.queryAlerts(query, req.user?.id);
-    
-    this.logger.log('最近告警获取成功', { 
-      count: result.data.length, 
-      total: result.total,
-      limit: query.limit
-    });
-    
-    return result;
-  }
-
-  @Post('alerts/:alertId/acknowledge')
-  @ApiOperation({ summary: '确认告警' })
-  @ApiCommonResponses()
-  async acknowledgeAlert(
-    @Param('alertId') alertId: string,
-    @Body() dto: AcknowledgeAlertDto,
-    @Req() req: RequestWithUser,
-  ) {
-    this.logger.log('确认告警', { alertId, userId: req.user?.id });
-
-    const result = await this.deviceService.acknowledgeAlert(
-      alertId,
-      dto,
-      req.user?.id,
-    );
-
-    this.logger.log('告警确认成功', { alertId, userId: req.user?.id });
-    return result;
-  }
-
-  @Post('alerts/acknowledge/bulk')
-  @ApiOperation({ summary: '批量确认告警' })
-  @ApiCommonResponses()
-  async bulkAcknowledgeAlerts(
-    @Body() dto: BulkAcknowledgeAlertDto,
-    @Req() req: RequestWithUser,
-  ) {
-    this.logger.log('批量确认告警', { alertCount: dto.alertIds.length, userId: req.user?.id });
-
-    const result = await this.deviceService.bulkAcknowledgeAlerts(
-      dto,
-      req.user?.id,
-    );
-
-    this.logger.log('批量告警确认成功', { 
-      acknowledgedCount: result.length, 
-      userId: req.user?.id 
-    });
-    
-    return result;
-  }
-
-  @Post('alerts/:alertId/resolve')
-  @ApiOperation({ summary: '解决告警' })
-  @ApiCommonResponses()
-  async resolveAlert(
-    @Param('alertId') alertId: string,
-    @Body() dto: ResolveAlertDto,
-    @Req() req: RequestWithUser,
-  ) {
-    this.logger.log('解决告警', { alertId, userId: req.user?.id });
-
-    const result = await this.deviceService.resolveAlert(
-      alertId,
-      dto,
-      req.user?.id,
-    );
-
-    this.logger.log('告警解决成功', { alertId, userId: req.user?.id });
-    return result;
-  }
-
-  @Post('alerts/resolve/bulk')
-  @ApiOperation({ summary: '批量解决告警' })
-  @ApiCommonResponses()
-  async bulkResolveAlerts(
-    @Body() dto: BulkResolveAlertDto,
-    @Req() req: RequestWithUser,
-  ) {
-    this.logger.log('批量解决告警', { alertCount: dto.alertIds.length, userId: req.user?.id });
-
-    const result = await this.deviceService.bulkResolveAlerts(
-      dto,
-      req.user?.id,
-    );
-
-    this.logger.log('批量告警解决成功', {
-      resolvedCount: result.length,
-      userId: req.user?.id
-    });
-
-    return result;
   }
 }
