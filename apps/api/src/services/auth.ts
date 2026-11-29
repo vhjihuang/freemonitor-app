@@ -59,7 +59,7 @@ async function readJsonBody(context: AuthRouteContext): Promise<unknown> {
 }
 
 function mapBetterAuthError(error: unknown, fallbackMessage: string): never {
-  if (error instanceof APIError && error.status === 401) {
+  if (error instanceof APIError && (error.status === 401 || error.status === "UNAUTHORIZED")) {
     throw toUnauthorized(fallbackMessage);
   }
   throw error;

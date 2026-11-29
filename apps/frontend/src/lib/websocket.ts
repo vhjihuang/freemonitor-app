@@ -91,7 +91,7 @@ export class WebSocketClient {
       queryParams.deviceId = this.config.deviceId;
     }
 
-    this.socket = io(process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:3001', {
+    this.socket = io(process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:3002', {
       path: '/socket.io',
       transports: ['websocket', 'polling'],
       query: queryParams,

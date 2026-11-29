@@ -88,7 +88,9 @@ export const deviceRoutes = new Hono()
     return context.json(toSuccessResponse(context, data, 201), 201);
   })
   .patch("/devices/:id", async (context) => {
-    const payload = await context.req.json().catch(() => ({}));
+    const payload = await context.req
+      .json<Record<string, unknown>>()
+      .catch(() => ({}) as Record<string, unknown>);
     const body = parseUpdateDeviceBody(payload);
     const data = await updateDevice(DEV_USER_ID, context.req.param("id"), body);
     return context.json(toSuccessResponse(context, data));
@@ -155,13 +157,17 @@ export const deviceRoutes = new Hono()
     return context.json(toSuccessResponse(context, data, 201), 201);
   })
   .post("/devices/alerts/:alertId/acknowledge", async (context) => {
-    const payload = await context.req.json().catch(() => ({}));
+    const payload = await context.req
+      .json<Record<string, unknown>>()
+      .catch(() => ({}) as Record<string, unknown>);
     const body = parseAcknowledgeAlertBody(payload);
     const data = await acknowledgeAlert(DEV_USER_ID, context.req.param("alertId"), body);
     return context.json(toSuccessResponse(context, data, 201), 201);
   })
   .post("/devices/alerts/:alertId/resolve", async (context) => {
-    const payload = await context.req.json().catch(() => ({}));
+    const payload = await context.req
+      .json<Record<string, unknown>>()
+      .catch(() => ({}) as Record<string, unknown>);
     const body = parseResolveAlertBody(payload);
     const data = await resolveAlert(DEV_USER_ID, context.req.param("alertId"), body);
     return context.json(toSuccessResponse(context, data, 201), 201);

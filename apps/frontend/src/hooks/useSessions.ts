@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from './useAuth';
 import { Session } from '@freemonitor/types';
-import { getSessions, revokeSession, revokeOtherSessions } from '@/lib/api/sessionApi';
+import { rpc, unwrap } from '@/lib/rpc';
 import { useToastContext } from '@/components/providers/toast-provider';
 
 export const useSessions = () => {
@@ -15,7 +15,7 @@ export const useSessions = () => {
   const fetchSessions = async () => {
     try {
       setLoading(true);
-      const data = await getSessions();
+      const data = await unwrap<Session[]>(rpc.api.v1.auth.sessions.$get());
       setSessions(data);
     } catch (error) {
       console.error('获取会话列表失败:', error);
@@ -28,7 +28,7 @@ export const useSessions = () => {
   // 撤销单个会话
   const handleRevokeSession = async (sessionId: string) => {
     try {
-      await revokeSession(sessionId);
+      await unwrap<void>(rpc.api.v1.auth.sessions[':id'].$delete({ param: { id: sessionId } }));
       // 更新本地状态
       setSessions(sessions.filter(session => session.id !== sessionId));
       addToast({ title: '会话已撤销', variant: 'success' });
@@ -41,7 +41,7 @@ export const useSessions = () => {
   // 登出其他设备
   const handleRevokeOtherSessions = async () => {
     try {
-      await revokeOtherSessions();
+      await unwrap<void>(rpc.api.v1.auth.sessions.$delete());
       // 重新获取会话列表
       await fetchSessions();
       addToast({ title: '其他设备已登出', variant: 'success' });

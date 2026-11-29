@@ -20,7 +20,8 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
-      "@freemonitor/types/*": ["../../packages/types/dist/*"]
+      "@freemonitor/types/*": ["../../packages/types/dist/*"],
+      "@freemonitor/api": ["../api/src/index.ts"]
     },
     "allowImportingTsExtensions": true,
     "types": ["jest", "@testing-library/jest-dom"]

@@ -42,7 +42,7 @@ export async function getValidCsrfToken(): Promise<string> {
 }
 
 async function performTokenRefresh(): Promise<string> {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002";
   const response = await fetch(`${baseUrl}/api/v1/csrf/token`, {
     method: 'GET',
     headers: { 'Content-Type': 'application/json' },

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AddDeviceForm } from './AddDeviceForm';
-import { createDevice } from '@/lib/api/deviceApi';
+import { rpc, unwrap } from '@/lib/rpc';
 import { CreateDeviceDto } from '@freemonitor/types';
 
 interface AddDeviceDialogProps {
@@ -21,7 +21,7 @@ export function AddDeviceDialog({ open, onOpenChange, onSuccess }: AddDeviceDial
     setError(null);
 
     try {
-      await createDevice(data);
+      await unwrap(rpc.api.v1.devices.$post({ json: data }));
       onSuccess();
       onOpenChange(false);
     } catch (err: any) {
