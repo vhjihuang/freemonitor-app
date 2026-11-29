@@ -27,7 +27,7 @@ const endpoints = ENDPOINTS.filter((endpoint) => onlyNames === null || onlyNames
 const baseUrlA = `http://localhost:${portA}`
 const baseUrlB = `http://localhost:${portB}`
 
-const ctx = await resolveContext(baseUrlA)
+const ctx = await resolveContext(baseUrlA).catch(() => resolveContext(baseUrlB))
 
 let passed = 0
 const failed = []
