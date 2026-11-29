@@ -2,12 +2,16 @@ import { serve } from "@hono/node-server";
 import type { Server as NodeHttpServer } from "node:http";
 import { randomUUID } from "node:crypto";
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { BusinessError, toErrorResponse } from "./lib/errors";
 import { createLogger, requestTraceStorage } from "./lib/logger";
 import { authRoutes } from "./routes/auth";
+import { dashboardRoutes } from "./routes/dashboard";
 import { deviceRoutes } from "./routes/device";
 import { initializeWebSocketGateway } from "./ws/gateway";
+
+const FRONTEND_ORIGIN = process.env.CORS_ORIGIN || "http://localhost:3000";
 
 type AppEnvironment = {
   Variables: {
@@ -16,6 +20,14 @@ type AppEnvironment = {
 };
 
 const app = new Hono<AppEnvironment>();
+
+app.use(cors({
+  origin: FRONTEND_ORIGIN,
+  allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowHeaders: ["Content-Type", "Authorization", "X-Request-ID"],
+  credentials: true,
+  maxAge: 3600,
+}));
 
 app.use(async (context, next) => {
   const traceId = randomUUID();
@@ -41,10 +53,13 @@ app.onError((error, context) => {
   return context.json(toErrorResponse(error, traceId), status);
 });
 
-app.get("/health", (context) => context.json({ status: "ok" }));
+const routeApp = app
+  .get("/health", (context) => context.json({ status: "ok" }))
+  .route("/api/v1", dashboardRoutes)
+  .route("/api/v1", deviceRoutes)
+  .route("/api/v1", authRoutes);
 
-app.route("/api/v1", deviceRoutes);
-app.route("/api/v1", authRoutes);
+export type AppType = typeof routeApp;
 
 const port = Number(process.env.PORT) || 3002;
 

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { apiClient } from '@/lib/api';
+import { rpc, unwrap } from '@/lib/rpc';
 
 /**
  * 仪表盘统计数据接口定义
@@ -105,20 +105,16 @@ export async function GET(request: NextRequest) {
     }
 
     try {
-      // 使用项目自定义的API客户端获取数据
-      const data = await apiClient.get<DashboardStats>('dashboard/stats', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-      
+      // 使用 RPC 客户端获取数据（服务端调用无浏览器 cookie，由 3002 侧认证决定成败）
+      const data = await unwrap<DashboardStats>(rpc.api.v1.dashboard.stats.$get());
+
       // 更新缓存
       cachedStats = {
         data,
         timestamp: now,
         dataType: 'critical' // 实时数据为关键类型
       };
-      
+
       return NextResponse.json({
         success: true,
         data: data,

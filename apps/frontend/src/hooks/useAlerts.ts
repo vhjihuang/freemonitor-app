@@ -1,9 +1,21 @@
 // src/hooks/useAlerts.ts
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getAlertsWithMeta, getRecentAlerts, acknowledgeAlert, bulkAcknowledgeAlerts, resolveAlert, bulkResolveAlerts } from '@/lib/api/alertApi';
-import { AlertQueryDto } from '@freemonitor/types';
+import { rpc, unwrap } from '@/lib/rpc';
+import { Alert, AlertQueryDto } from '@freemonitor/types';
 import { useToastContext } from '@/components/providers/toast-provider';
-import type { AlertListResponse } from '@/lib/api/alertApi';
+
+export interface AlertStats {
+  severity: string;
+  _count: { id: number };
+}
+
+export interface AlertListResponse {
+  data: Alert[];
+  total: number;
+  page: number;
+  limit: number;
+  stats?: AlertStats[];
+}
 
 /**
  * 获取告警列表的自定义hooks
@@ -13,7 +25,8 @@ export const useAlerts = (params?: AlertQueryDto) => {
   const { page = 1, limit = 10, severity, status, deviceName, sortBy, sortOrder } = params || {};
   const { data, error, isLoading, refetch } = useQuery<AlertListResponse, Error>({
     queryKey: ['alerts', page, limit, severity, status, deviceName, sortBy, sortOrder],
-    queryFn: () => getAlertsWithMeta(params),
+    queryFn: () =>
+      unwrap<AlertListResponse>(rpc.api.v1.devices.alerts.list.$get({ query: params as Record<string, string> })),
     staleTime: 5 * 60 * 1000,
     retry: 3, // 添加重试机制
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // 指数退避
@@ -33,7 +46,10 @@ export const useAlerts = (params?: AlertQueryDto) => {
 export const useRecentAlerts = (limit: number = 10) => {
   const { data, error, isLoading, refetch } = useQuery<AlertListResponse, Error>({
     queryKey: ['recent-alerts', limit],
-    queryFn: () => getRecentAlerts(limit),
+    queryFn: () =>
+      unwrap<AlertListResponse>(
+        rpc.api.v1.devices.alerts.recent.$get({ query: { limit: String(limit) } })
+      ),
     staleTime: 5 * 60 * 1000,
   });
 
@@ -53,8 +69,12 @@ export const useAcknowledgeAlert = () => {
   const { addToast } = useToastContext();
 
   const mutation = useMutation({
-    mutationFn: ({ alertId, comment }: { alertId: string; comment: string }) => 
-      acknowledgeAlert(alertId, comment),
+    mutationFn: ({ alertId, comment }: { alertId: string; comment: string }) => {
+      const ackInput = { param: { alertId }, json: { alertId, comment } };
+      return unwrap<Alert>(
+        rpc.api.v1.devices.alerts[':alertId'].acknowledge.$post(ackInput)
+      );
+    },
     onSuccess: () => {
       // 失效相关的查询以触发重新获取
       queryClient.invalidateQueries({ queryKey: ['alerts'] });
@@ -84,8 +104,10 @@ export const useBulkAcknowledgeAlerts = () => {
   const { addToast } = useToastContext();
 
   const mutation = useMutation({
-    mutationFn: ({ alertIds, comment }: { alertIds: string[]; comment: string }) => 
-      bulkAcknowledgeAlerts(alertIds, comment),
+    mutationFn: ({ alertIds, comment }: { alertIds: string[]; comment: string }) =>
+      unwrap<Alert[]>(
+        rpc.api.v1.devices.alerts.acknowledge.bulk.$post({ json: { alertIds, comment } })
+      ),
     onSuccess: (data) => {
       // 失效相关的查询以触发重新获取
       queryClient.invalidateQueries({ queryKey: ['alerts'] });
@@ -115,8 +137,12 @@ export const useResolveAlert = () => {
   const { addToast } = useToastContext();
 
   const mutation = useMutation({
-    mutationFn: ({ alertId, solutionType, comment }: { alertId: string; solutionType: string; comment: string }) => 
-      resolveAlert(alertId, solutionType, comment),
+    mutationFn: ({ alertId, solutionType, comment }: { alertId: string; solutionType: string; comment: string }) => {
+      const resolveInput = { param: { alertId }, json: { alertId, solutionType, comment } };
+      return unwrap<Alert>(
+        rpc.api.v1.devices.alerts[':alertId'].resolve.$post(resolveInput)
+      );
+    },
     onSuccess: () => {
       // 失效相关的查询以触发重新获取
       queryClient.invalidateQueries({ queryKey: ['alerts'] });
@@ -146,8 +172,10 @@ export const useBulkResolveAlerts = () => {
   const { addToast } = useToastContext();
 
   const mutation = useMutation({
-    mutationFn: ({ alertIds, solutionType, comment }: { alertIds: string[]; solutionType: string; comment: string }) => 
-      bulkResolveAlerts(alertIds, solutionType, comment),
+    mutationFn: ({ alertIds, solutionType, comment }: { alertIds: string[]; solutionType: string; comment: string }) =>
+      unwrap<Alert[]>(
+        rpc.api.v1.devices.alerts.resolve.bulk.$post({ json: { alertIds, solutionType, comment } })
+      ),
     onSuccess: (data) => {
       // 失效相关的查询以触发重新获取
       queryClient.invalidateQueries({ queryKey: ['alerts'] });

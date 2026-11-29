@@ -1,4 +1,4 @@
-import { authApi } from '../clients/auth-client';
+import { rpc, unwrap } from './rpc';
 import { UserResponseDto } from '@freemonitor/types';
 import { standardizeError } from './error-handler';
 export { getAccessToken } from './cookies';
@@ -31,7 +31,7 @@ export async function login(email: string, password: string): Promise<{ user: Us
   dispatchAuthEvent({ isAuthenticated: false, user: null, loading: true, message: '正在登录...' });
 
   try {
-    const { user } = await authApi.login({ email, password });
+    const { user } = await unwrap<{ user: User }>(rpc.api.v1.auth.login.$post({ json: { email, password } }));
     if (!user?.id) dispatchError('登录响应无效', '登录响应无效');
     await saveAuthData(user);
     return { user };
@@ -44,7 +44,9 @@ export async function register(email: string, password: string, name: string): P
   dispatchAuthEvent({ isAuthenticated: false, user: null, loading: true, message: '正在注册...' });
 
   try {
-    const { user } = await authApi.register({ email, password, name });
+    const { user } = await unwrap<{ user: User }>(
+      rpc.api.v1.auth.register.$post({ json: { email, password, name } })
+    );
     if (!user?.id) dispatchError('注册响应无效', '注册响应无效');
     await saveAuthData(user);
     return { user };
@@ -58,7 +60,7 @@ export async function refreshTokens(maxRetries: number = 3): Promise<{ user: Use
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      const { user } = await authApi.refreshToken();
+      const { user } = await unwrap<{ user: User }>(rpc.api.v1.auth.refresh.$post({ json: {} }));
       if (!user?.id) throw new Error('令牌刷新响应无效');
       await saveAuthData(user);
       return { user };
@@ -102,6 +104,6 @@ export function isAuthenticated(): boolean {
 export function logout(): void {
   sessionStorage.removeItem('user');
   window.dispatchEvent(new CustomEvent('authStateChanged', { detail: { isAuthenticated: false, user: null } }));
-  authApi.logout().catch(() => {});
+  rpc.api.v1.auth.logout.$post({ json: {} }).catch(() => {});
   setTimeout(() => { window.location.href = '/login'; }, 150);
 }

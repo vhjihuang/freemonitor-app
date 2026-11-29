@@ -3,7 +3,7 @@
 
 import { useToastContext } from '@/components/providers/toast-provider';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createDevice, updateDevice, deleteDevice } from '@/lib/api/deviceApi';
+import { rpc, unwrap } from '@/lib/rpc';
 import { Device, UpdateDeviceDto } from '@freemonitor/types';
 
 // 创建设备的mutation hook
@@ -12,7 +12,8 @@ export const useCreateDevice = () => {
   const { addToast } = useToastContext();
 
   return useMutation({
-    mutationFn: createDevice,
+    mutationFn: (deviceData: UpdateDeviceDto & { name: string; ipAddress: string }) =>
+      unwrap<Device>(rpc.api.v1.devices.$post({ json: deviceData })),
     onSuccess: (newDevice) => {
       // 更新设备列表缓存
       queryClient.setQueryData(['devices'], (oldDevices: Device[] | undefined) => {
@@ -43,7 +44,10 @@ export const useUpdateDevice = () => {
   const { addToast } = useToastContext();
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: UpdateDeviceDto }) => updateDevice(id, data),
+    mutationFn: ({ id, data }: { id: string; data: UpdateDeviceDto }) => {
+      const patchInput = { param: { id }, json: data };
+      return unwrap<Device>(rpc.api.v1.devices[':id'].$patch(patchInput));
+    },
     onSuccess: (updatedDevice) => {
       // 更新设备列表缓存
       queryClient.setQueryData(['devices'], (oldDevices: Device[] | undefined) => {
@@ -77,7 +81,8 @@ export const useDeleteDevice = () => {
   const { addToast } = useToastContext();
 
   return useMutation({
-    mutationFn: (id: string) => deleteDevice(id),
+    mutationFn: (id: string) =>
+      unwrap<void>(rpc.api.v1.devices[':id'].$delete({ param: { id } })),
     onSuccess: (_, deletedDeviceId) => {
       // 更新设备列表缓存
       queryClient.setQueryData(['devices'], (oldDevices: Device[] | undefined) => {

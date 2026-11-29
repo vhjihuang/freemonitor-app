@@ -9,8 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Icons } from '@/components/icons'
 import Link from 'next/link'
-import { apiClient } from '@/clients'
-import { SuccessResponse } from '@freemonitor/types'
+import { rpc } from '@/lib/rpc'
 import { validatePassword } from '@freemonitor/types'
 
 // 将使用useSearchParams的组件提取为独立的客户端组件
@@ -57,9 +56,8 @@ function ResetPasswordForm() {
     setMessage(null)
 
     try {
-      await apiClient.post<SuccessResponse<{ message: string }>>('/auth/reset-password', { 
-        token, 
-        password 
+      await rpc.api.v1.auth['reset-password'].$post({
+        json: { token, password },
       })
       setMessage('密码重置成功！')
       

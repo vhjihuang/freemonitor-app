@@ -1,7 +1,7 @@
 // src/hooks/useDashboardStats.ts
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { getDashboardStats } from '@/lib/api/dashboardApi';
+import { rpc, unwrap } from '@/lib/rpc';
 import { DashboardStats } from '@freemonitor/types';
 import { dashboardCache } from '@/lib/dashboardCache';
 
@@ -18,7 +18,7 @@ export const useDashboardStats = (options?: {
 }) => {
   const { data, error, isLoading, isFetching, refetch } = useQuery<DashboardStats, Error>({
     queryKey: ['dashboard-stats'],
-    queryFn: () => getDashboardStats(),
+    queryFn: () => unwrap<DashboardStats>(rpc.api.v1.dashboard.stats.$get()),
     staleTime: options?.staleTime ?? 30 * 1000, // 减少到30秒，与服务器端缓存保持一致
     refetchInterval: options?.refetchInterval, // 不设置默认自动刷新
     refetchOnWindowFocus: options?.refetchOnWindowFocus ?? false, // 默认禁用窗口聚焦时刷新

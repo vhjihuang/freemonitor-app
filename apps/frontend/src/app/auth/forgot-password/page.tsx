@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Icons } from '@/components/icons'
 import Link from 'next/link'
-import { apiClient } from '@/clients'
+import { rpc, unwrap } from '@/lib/rpc'
 import { SuccessResponse } from '@freemonitor/types'
 
 export default function ForgotPasswordPage() {
@@ -25,8 +25,10 @@ export default function ForgotPasswordPage() {
     setMessage(null)
 
     try {
-      const response = await apiClient.post<SuccessResponse<{ message: string }>>('/auth/forgot-password', { email })
-      setMessage(response.data.data.message)
+      const data = await unwrap<SuccessResponse<{ message: string }>>(
+        rpc.api.v1.auth['forgot-password'].$post({ json: { email } })
+      )
+      setMessage(data.message)
     } catch (err: any) {
       setError(err.message || '请求失败，请稍后重试')
     } finally {

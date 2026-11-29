@@ -1,6 +1,6 @@
 // src/hooks/useDevices.ts
 import { useQuery } from '@tanstack/react-query';
-import { getDevices } from '@/lib/api/deviceApi';
+import { rpc, unwrap } from '@/lib/rpc';
 import { Device } from '@freemonitor/types';
 
 /**
@@ -16,7 +16,7 @@ export const useDevices = (params?: {
 }) => {
   const { data, error, isLoading, refetch } = useQuery<Device[], Error>({
     queryKey: ['devices', params],
-    queryFn: () => getDevices(params),
+    queryFn: () => unwrap<Device[]>(rpc.api.v1.devices.$get({ query: params })),
     staleTime: 5 * 60 * 1000, // 5分钟
     retry: 3, // 添加重试机制
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // 指数退避

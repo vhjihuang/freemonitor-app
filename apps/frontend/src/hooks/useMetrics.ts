@@ -1,6 +1,6 @@
 // src/hooks/useMetrics.ts
 import { useQuery } from '@tanstack/react-query';
-import { queryDeviceMetrics } from '@/lib/api/deviceApi';
+import { rpc, unwrap } from '@/lib/rpc';
 import { Metric } from '@freemonitor/types';
 
 /**
@@ -32,7 +32,10 @@ export const useMetrics = (
     limit: number;
   }, Error>({
     queryKey: ['metrics', params],
-    queryFn: () => queryDeviceMetrics(params),
+    queryFn: () =>
+      unwrap<{ data: Metric[]; total: number; page: number; limit: number }>(
+        rpc.api.v1.devices.metrics.list.$get({ query: params })
+      ),
     staleTime: options?.staleTime ?? 5 * 60 * 1000, // 默认5分钟
     refetchInterval: options?.refetchInterval,
     refetchOnWindowFocus: options?.refetchOnWindowFocus ?? false,
