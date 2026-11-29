@@ -71,6 +71,12 @@ importers:
       postgres:
         specifier: ^4.1.1
         version: 4.1.1
+      socket.io:
+        specifier: ^4.8.1
+        version: 4.8.1
+      systeminformation:
+        specifier: ^5.28.0
+        version: 5.28.0
       zod:
         specifier: ^4.1.13
         version: 4.1.13

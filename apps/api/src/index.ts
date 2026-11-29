@@ -1,10 +1,12 @@
 import { serve } from "@hono/node-server";
+import type { Server as NodeHttpServer } from "node:http";
 import { randomUUID } from "node:crypto";
 import { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { BusinessError, toErrorResponse } from "./lib/errors";
 import { createLogger, requestTraceStorage } from "./lib/logger";
 import { deviceRoutes } from "./routes/device";
+import { initializeWebSocketGateway } from "./ws/gateway";
 
 type AppEnvironment = {
   Variables: {
@@ -44,6 +46,8 @@ app.route("/api/v1", deviceRoutes);
 
 const port = Number(process.env.PORT) || 3002;
 
-serve({ fetch: app.fetch, port }, (info) => {
+const server = serve({ fetch: app.fetch, port }, (info) => {
   createLogger("http").info("server started", { port: info.port });
 });
+
+initializeWebSocketGateway(server as NodeHttpServer);

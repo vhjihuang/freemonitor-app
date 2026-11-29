@@ -19,7 +19,6 @@ import { RequestLoggerMiddleware } from "./common/middleware/request-logger.midd
 import { TraceIdMiddleware } from "./common/middleware/trace-id.middleware";
 import { CsrfModule } from "./common/csrf.module";
 import { ThrottlerModule } from "@nestjs/throttler";
-import { WebSocketModule } from "./websocket/websocket.module";
 import { QueueModule } from "./queue/queue.module";
 
 @Module({
@@ -36,7 +35,6 @@ import { QueueModule } from "./queue/queue.module";
     NotificationModule,
     DevelopmentModule,
     CsrfModule,
-    WebSocketModule,
     ThrottlerModule.forRoot({
       throttlers: [
         {
