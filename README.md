@@ -70,7 +70,7 @@ pnpm dev
 
 ## 部署
 
-后端部署在 Railway，构建与启动见 `railway.json`。前端部署在 Vercel，配置见 `apps/frontend/vercel.json`。
+后端部署在 Railway，构建与启动见 `railway.json`。前端部署在 Vercel，使用平台默认构建设置，仓库内无部署配置。
 
 `docker/production` 下有 Dockerfile、compose 与 nginx 配置。该目录未接入 CI，未经部署验证。
 

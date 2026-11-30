@@ -2,9 +2,9 @@
 
 后端由 Railway 构建并启动，前端由 Vercel 托管，两端通过公开域名与 Cookie 通信。仓库未使用容器编排。
 
-配置见 `railway.json` 与 `apps/frontend/vercel.json`。`docker/production` 下有 Dockerfile、compose 与 nginx 配置，未接入持续集成。
+配置见 `railway.json`。前端使用 Vercel 默认构建设置，仓库内无部署配置。`docker/production` 下有 Dockerfile、compose 与 nginx 配置，未接入持续集成。
 
-后果：部署依赖两家平台的构建环境，本地无法复现同一构建。跨域 Cookie 依赖 `FRONTEND_URL` 与 `CORS_ORIGIN` 正确配置。
+后果：部署依赖两家平台的构建环境，本地无法复现同一构建。跨域 Cookie 依赖 `CORS_ORIGIN` 与 `BETTER_AUTH_URL` 正确配置。
 
 **考虑过的方案**
 
