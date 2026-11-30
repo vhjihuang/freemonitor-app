@@ -12,6 +12,9 @@
     "test:coverage": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand"
   },
+  "engines": {
+    "node": "22.x"
+  },
   "dependencies": {
     "@freemonitor/types": "workspace:*",
     "@hookform/resolvers": "^5.2.1",
