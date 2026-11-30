@@ -80,7 +80,6 @@ echo "✅ 部署完成！"
 echo "🌐 前端访问地址: http://localhost:3000"
 echo "🔧 后端 API 地址: http://localhost:3002"
 echo "📊 数据库地址: localhost:5432"
-echo "💾 Redis 地址: localhost:6379"
 
 # 显示日志
 echo "📝 查看日志:"
