@@ -1,6 +1,6 @@
 # FreeMonitor 架构规约（Hono + Drizzle）
 
-**状态：目标架构，迁移未开始。** 当前实现仍为 NestJS + Prisma，代码在 `apps/`。六步迁移计划、分支与门禁见 [MIGRATION-PLAN.md](./MIGRATION-PLAN.md)。本文定约束，该文件定顺序。
+**状态：现行架构。** 六步迁移已完成，`apps/backend` 已删除，仓库只有 `apps/api`（Hono + Drizzle）与 `apps/frontend`。本文是架构与实现的唯一权威。
 
 > 本文档用于约束人类开发者与 AI Coding Agent 的代码实现。
 >

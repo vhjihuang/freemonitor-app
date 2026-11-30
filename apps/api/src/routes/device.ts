@@ -1,5 +1,19 @@
 import { Hono } from "hono";
 import { BusinessError } from "../lib/errors";
+
+const DEVICE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isDeviceId(value: string): boolean {
+  return DEVICE_ID_PATTERN.test(value);
+}
+
+function requireDeviceId(context: { req: { param: (name: string) => string } }): string {
+  const deviceId = context.req.param("id");
+  if (!isDeviceId(deviceId)) {
+    throw new BusinessError("VALIDATION_FAILED", "设备标识格式不正确", 400);
+  }
+  return deviceId;
+}
 import { deviceCursorQuerySchema, deviceListQuerySchema, parseCreateDeviceBody, parseUpdateDeviceBody } from "../lib/schemas/device";
 import { parseMetricCreateBody, parseMetricCursorQuery, parseMetricListQuery } from "../lib/schemas/metric";
 import {
@@ -92,11 +106,11 @@ export const deviceRoutes = new Hono()
       .json<Record<string, unknown>>()
       .catch(() => ({}) as Record<string, unknown>);
     const body = parseUpdateDeviceBody(payload);
-    const data = await updateDevice(DEV_USER_ID, context.req.param("id"), body);
+    const data = await updateDevice(DEV_USER_ID, requireDeviceId(context), body);
     return context.json(toSuccessResponse(context, data));
   })
   .delete("/devices/:id", async (context) => {
-    const data = await softDeleteDevice(DEV_USER_ID, context.req.param("id"));
+    const data = await softDeleteDevice(DEV_USER_ID, requireDeviceId(context));
     return context.json(toSuccessResponse(context, data));
   })
   .get("/devices/metrics/list", async (context) => {

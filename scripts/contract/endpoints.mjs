@@ -2,6 +2,8 @@ const MISSING_ID = "zzz-nonexistent"
 
 const READ_ONLY = "GET"
 
+const INVALID_PROBE = "invalidError"
+
 function deviceDetail(ctx) {
   return `/api/v1/devices/${ctx.deviceId}`
 }
@@ -23,11 +25,7 @@ function alertResolve(ctx) {
 }
 
 export const ENDPOINTS = [
-  { name: "app-hello", method: READ_ONLY, path: "/api/v1/api/v1" },
-  { name: "app-health", method: READ_ONLY, path: "/api/v1/api/v1/health" },
-  { name: "health-db-fields", method: READ_ONLY, path: "/api/v1/api/v1/health/db-fields" },
-  { name: "health-live", method: READ_ONLY, path: "/api/v1/api/v1/health/live" },
-  { name: "health-ready", method: READ_ONLY, path: "/api/v1/api/v1/health/ready" },
+  { name: "health", method: READ_ONLY, path: "/health" },
   { name: "devices-list", method: READ_ONLY, path: "/api/v1/devices?page=1&limit=5" },
   { name: "devices-cursor", method: READ_ONLY, path: "/api/v1/devices/cursor?limit=5" },
   { name: "devices-detail", method: READ_ONLY, path: deviceDetail },
@@ -40,18 +38,22 @@ export const ENDPOINTS = [
   { name: "dashboard-stats", method: READ_ONLY, path: "/api/v1/dashboard/stats" },
   { name: "dashboard-trend", method: READ_ONLY, path: "/api/v1/dashboard/trend", shapeOnly: true },
   { name: "dashboard-health", method: READ_ONLY, path: "/api/v1/dashboard/health", shapeOnly: true },
-  { name: "dev-status", method: READ_ONLY, path: "/api/v1/api/v1/development/status" },
-  { name: "dev-validate-config", method: READ_ONLY, path: "/api/v1/api/v1/development/validate-config" },
-  { name: "dev-memory-usage", method: READ_ONLY, path: "/api/v1/api/v1/development/memory-usage", shapeOnly: true },
-  { name: "devices-create-invalid", method: "POST", path: "/api/v1/devices", body: {} },
-  { name: "devices-update-invalid", method: "PATCH", path: `/api/v1/devices/${MISSING_ID}`, body: {} },
-  { name: "devices-delete-missing", method: "DELETE", path: `/api/v1/devices/${MISSING_ID}` },
-  { name: "metrics-create-invalid", method: "POST", path: metricCreate, body: {} },
-  { name: "alerts-create-invalid", method: "POST", path: alertCreate, body: {} },
-  { name: "alerts-acknowledge-invalid", method: "POST", path: alertAcknowledge, body: {} },
-  { name: "alerts-acknowledge-bulk-invalid", method: "POST", path: "/api/v1/devices/alerts/acknowledge/bulk", body: {} },
-  { name: "alerts-resolve-invalid", method: "POST", path: alertResolve, body: {} },
-  { name: "alerts-resolve-bulk-invalid", method: "POST", path: "/api/v1/devices/alerts/resolve/bulk", body: {} },
-  { name: "dev-performance-snapshot-invalid", method: "POST", path: "/api/v1/api/v1/development/performance-snapshot", body: {} },
-  { name: "dev-test-logging-invalid", method: "POST", path: "/api/v1/api/v1/development/test-logging", body: {} },
+  { name: "auth-profile", method: READ_ONLY, path: "/api/v1/auth/profile", shapeOnly: true },
+  { name: "auth-admin-forbidden", method: READ_ONLY, path: "/api/v1/auth/admin" },
+  { name: "auth-login-invalid", method: "POST", path: "/api/v1/auth/login", body: {}, expect: INVALID_PROBE },
+  { name: "auth-register-invalid", method: "POST", path: "/api/v1/auth/register", body: {}, expect: INVALID_PROBE },
+  { name: "auth-refresh-invalid", method: "POST", path: "/api/v1/auth/refresh", body: {}, expect: INVALID_PROBE },
+  { name: "auth-forgot-password-invalid", method: "POST", path: "/api/v1/auth/forgot-password", body: {}, expect: INVALID_PROBE },
+  { name: "auth-reset-password-invalid", method: "POST", path: "/api/v1/auth/reset-password", body: {}, expect: INVALID_PROBE },
+  { name: "auth-logout", method: "POST", path: "/api/v1/auth/logout", body: {} },
+  { name: "csrf-token", method: READ_ONLY, path: "/api/v1/csrf/token", shapeOnly: true },
+  { name: "devices-create-invalid", method: "POST", path: "/api/v1/devices", body: {}, expect: INVALID_PROBE },
+  { name: "devices-update-invalid", method: "PATCH", path: `/api/v1/devices/${MISSING_ID}`, body: {}, expect: INVALID_PROBE },
+  { name: "devices-delete-missing", method: "DELETE", path: `/api/v1/devices/${MISSING_ID}`, expect: INVALID_PROBE },
+  { name: "metrics-create-invalid", method: "POST", path: metricCreate, body: {}, expect: INVALID_PROBE },
+  { name: "alerts-create-invalid", method: "POST", path: alertCreate, body: {}, expect: INVALID_PROBE },
+  { name: "alerts-acknowledge-invalid", method: "POST", path: alertAcknowledge, body: {}, expect: INVALID_PROBE },
+  { name: "alerts-acknowledge-bulk-invalid", method: "POST", path: "/api/v1/devices/alerts/acknowledge/bulk", body: {}, expect: INVALID_PROBE },
+  { name: "alerts-resolve-invalid", method: "POST", path: alertResolve, body: {}, expect: INVALID_PROBE },
+  { name: "alerts-resolve-bulk-invalid", method: "POST", path: "/api/v1/devices/alerts/resolve/bulk", body: {}, expect: INVALID_PROBE },
 ]

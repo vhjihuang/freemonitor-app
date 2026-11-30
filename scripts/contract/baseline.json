@@ -1,0 +1,1063 @@
+{
+  "health": {
+    "status": 200,
+    "body": {
+      "status": "ok"
+    }
+  },
+  "devices-list": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "createdAt": "2025-12-23T12:52:20.066Z",
+          "description": "12312",
+          "deviceGroup": null,
+          "hostname": "update server",
+          "id": "cmjil4c8100033zlceh50pzfp",
+          "ipAddress": "192.168.1.100",
+          "location": "深圳",
+          "name": "name",
+          "status": "UNKNOWN",
+          "tags": [
+            "123"
+          ],
+          "type": "IOT"
+        },
+        {
+          "createdAt": "2025-09-19T14:48:58.234Z",
+          "description": "12312",
+          "deviceGroup": null,
+          "hostname": "3000",
+          "id": "cmfqygepm00033zp0oo1ph6fl",
+          "ipAddress": "192.168.1.107",
+          "location": "机房",
+          "name": "user",
+          "status": "MAINTENANCE",
+          "tags": [
+            "31243124"
+          ],
+          "type": "ROUTER"
+        },
+        {
+          "createdAt": "2025-09-19T09:30:56.767Z",
+          "description": "",
+          "deviceGroup": null,
+          "hostname": "update ser",
+          "id": "cmfqn3fcu00063zqnjt2p065c",
+          "ipAddress": "192.168.1.106",
+          "location": "机房",
+          "name": "Test Server",
+          "status": "ONLINE",
+          "tags": [
+            "prod"
+          ],
+          "type": "ROUTER"
+        }
+      ],
+      "message": "Success",
+      "path": "/api/v1/devices",
+      "statusCode": 200,
+      "success": true
+    }
+  },
+  "devices-cursor": {
+    "status": 200,
+    "body": {
+      "data": {
+        "hasMore": false,
+        "items": [
+          {
+            "createdAt": "2025-12-23T12:52:20.066Z",
+            "description": "12312",
+            "deviceGroup": null,
+            "hostname": "update server",
+            "id": "cmjil4c8100033zlceh50pzfp",
+            "ipAddress": "192.168.1.100",
+            "location": "深圳",
+            "name": "name",
+            "status": "UNKNOWN",
+            "tags": [
+              "123"
+            ],
+            "type": "IOT"
+          },
+          {
+            "createdAt": "2025-09-19T14:48:58.234Z",
+            "description": "12312",
+            "deviceGroup": null,
+            "hostname": "3000",
+            "id": "cmfqygepm00033zp0oo1ph6fl",
+            "ipAddress": "192.168.1.107",
+            "location": "机房",
+            "name": "user",
+            "status": "MAINTENANCE",
+            "tags": [
+              "31243124"
+            ],
+            "type": "ROUTER"
+          },
+          {
+            "createdAt": "2025-09-19T09:30:56.767Z",
+            "description": "",
+            "deviceGroup": null,
+            "hostname": "update ser",
+            "id": "cmfqn3fcu00063zqnjt2p065c",
+            "ipAddress": "192.168.1.106",
+            "location": "机房",
+            "name": "Test Server",
+            "status": "ONLINE",
+            "tags": [
+              "prod"
+            ],
+            "type": "ROUTER"
+          }
+        ],
+        "nextCursor": null
+      },
+      "message": "Success",
+      "path": "/api/v1/devices/cursor",
+      "statusCode": 200,
+      "success": true
+    }
+  },
+  "devices-detail": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createdAt": "2025-12-23T12:52:20.066Z",
+        "description": "12312",
+        "deviceGroup": null,
+        "deviceGroupId": null,
+        "hostname": "update server",
+        "id": "cmjil4c8100033zlceh50pzfp",
+        "ipAddress": "192.168.1.100",
+        "isActive": true,
+        "lastSeen": null,
+        "location": "深圳",
+        "metrics": [],
+        "name": "name",
+        "status": "UNKNOWN",
+        "tags": [
+          "123"
+        ],
+        "type": "IOT",
+        "updatedAt": "2025-12-23T12:52:20.066Z",
+        "userId": "cmfqn1ylt00003zqng31cyqtj"
+      },
+      "message": "Success",
+      "path": "/api/v1/devices/cmjil4c8100033zlceh50pzfp",
+      "statusCode": 200,
+      "success": true
+    }
+  },
+  "devices-not-found": {
+    "status": 500,
+    "body": {
+      "error": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "message": "获取设备详情失败，请稍后重试"
+      },
+      "success": false
+    }
+  },
+  "alerts-list": {
+    "status": 200,
+    "body": {
+      "data": {
+        "data": [
+          {
+            "acknowledgeComment": "Hono侧批量确认,稍后统一处理告警项",
+            "acknowledgedAt": "2026-11-29T10:00:30.088Z",
+            "acknowledgedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "createdAt": "2026-11-29T10:00:29.914Z",
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "id": "dea35300-bdbd-42ea-83b9-ca32d1cf791c",
+            "isResolved": true,
+            "message": "Hono批量2",
+            "metadata": null,
+            "resolveComment": "Hono侧重复告警合并处理,已确认对业务无影响",
+            "resolvedAt": "2026-11-29T10:00:30.104Z",
+            "resolvedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "severity": "ERROR",
+            "solutionType": "DUPLICATE",
+            "status": "RESOLVED",
+            "type": "MEMORY",
+            "updatedAt": "2026-11-29T10:00:30.104Z",
+            "userId": null
+          },
+          {
+            "acknowledgeComment": "Hono侧批量确认,稍后统一处理告警项",
+            "acknowledgedAt": "2026-11-29T10:00:30.088Z",
+            "acknowledgedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "createdAt": "2026-11-29T10:00:29.885Z",
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "id": "5804b442-1088-4037-a1b9-84200cdba8d1",
+            "isResolved": true,
+            "message": "Hono批量1",
+            "metadata": null,
+            "resolveComment": "Hono侧重复告警合并处理,已确认对业务无影响",
+            "resolvedAt": "2026-11-29T10:00:30.104Z",
+            "resolvedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "severity": "ERROR",
+            "solutionType": "DUPLICATE",
+            "status": "RESOLVED",
+            "type": "MEMORY",
+            "updatedAt": "2026-11-29T10:00:30.104Z",
+            "userId": null
+          },
+          {
+            "acknowledgeComment": "Hono侧确认处理,请检查CPU负载",
+            "acknowledgedAt": "2026-11-29T10:00:28.614Z",
+            "acknowledgedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "createdAt": "2026-11-29T10:00:28.329Z",
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "id": "095d3cf6-13f8-4faa-b261-9c41fa3f3115",
+            "isResolved": true,
+            "message": "Hono测试告警",
+            "metadata": null,
+            "resolveComment": "Hono侧已扩容处理,负载已恢复到正常水平",
+            "resolvedAt": "2026-11-29T10:00:28.632Z",
+            "resolvedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "severity": "WARNING",
+            "solutionType": "FIXED",
+            "status": "RESOLVED",
+            "type": "CPU",
+            "updatedAt": "2026-11-29T10:00:28.632Z",
+            "userId": null
+          },
+          {
+            "acknowledgeComment": "批量确认,稍后统一处理这些告警项",
+            "acknowledgedAt": "2026-11-29T09:52:09.728Z",
+            "acknowledgedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "createdAt": "2026-11-29T09:52:09.459Z",
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "id": "cmx1nu41e00053zuj5akc2ks8",
+            "isResolved": true,
+            "message": "批量测试告警2",
+            "metadata": null,
+            "resolveComment": "重复告警合并处理并归档,已确认对业务无实际影响",
+            "resolvedAt": "2026-11-29T09:52:21.951Z",
+            "resolvedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "severity": "ERROR",
+            "solutionType": "DUPLICATE",
+            "status": "RESOLVED",
+            "type": "MEMORY",
+            "updatedAt": "2026-11-29T09:52:21.952Z",
+            "userId": null
+          },
+          {
+            "acknowledgeComment": "批量确认,稍后统一处理这些告警项",
+            "acknowledgedAt": "2026-11-29T09:52:09.728Z",
+            "acknowledgedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "createdAt": "2026-11-29T09:52:09.400Z",
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "id": "cmx1nu3zs00033zujzyht0cs2",
+            "isResolved": true,
+            "message": "批量测试告警1",
+            "metadata": null,
+            "resolveComment": "重复告警合并处理并归档,已确认对业务无实际影响",
+            "resolvedAt": "2026-11-29T09:52:21.951Z",
+            "resolvedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "severity": "ERROR",
+            "solutionType": "DUPLICATE",
+            "status": "RESOLVED",
+            "type": "MEMORY",
+            "updatedAt": "2026-11-29T09:52:21.952Z",
+            "userId": null
+          }
+        ],
+        "limit": 5,
+        "page": 1,
+        "stats": [
+          {
+            "_count": {
+              "id": 4
+            },
+            "severity": "ERROR"
+          },
+          {
+            "_count": {
+              "id": 2
+            },
+            "severity": "WARNING"
+          },
+          {
+            "_count": {
+              "id": 1
+            },
+            "severity": "CRITICAL"
+          }
+        ],
+        "total": 7
+      },
+      "message": "Success",
+      "path": "/api/v1/devices/alerts/list",
+      "statusCode": 200,
+      "success": true
+    }
+  },
+  "alerts-cursor": {
+    "status": 200,
+    "body": {
+      "data": {
+        "hasMore": true,
+        "items": [
+          {
+            "acknowledgeComment": "Hono侧批量确认,稍后统一处理告警项",
+            "acknowledgedAt": "2026-11-29T10:00:30.088Z",
+            "acknowledgedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "createdAt": "2026-11-29T10:00:29.914Z",
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "id": "dea35300-bdbd-42ea-83b9-ca32d1cf791c",
+            "isResolved": true,
+            "message": "Hono批量2",
+            "metadata": null,
+            "resolveComment": "Hono侧重复告警合并处理,已确认对业务无影响",
+            "resolvedAt": "2026-11-29T10:00:30.104Z",
+            "resolvedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "severity": "ERROR",
+            "solutionType": "DUPLICATE",
+            "status": "RESOLVED",
+            "type": "MEMORY",
+            "updatedAt": "2026-11-29T10:00:30.104Z",
+            "userId": null
+          },
+          {
+            "acknowledgeComment": "Hono侧批量确认,稍后统一处理告警项",
+            "acknowledgedAt": "2026-11-29T10:00:30.088Z",
+            "acknowledgedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "createdAt": "2026-11-29T10:00:29.885Z",
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "id": "5804b442-1088-4037-a1b9-84200cdba8d1",
+            "isResolved": true,
+            "message": "Hono批量1",
+            "metadata": null,
+            "resolveComment": "Hono侧重复告警合并处理,已确认对业务无影响",
+            "resolvedAt": "2026-11-29T10:00:30.104Z",
+            "resolvedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "severity": "ERROR",
+            "solutionType": "DUPLICATE",
+            "status": "RESOLVED",
+            "type": "MEMORY",
+            "updatedAt": "2026-11-29T10:00:30.104Z",
+            "userId": null
+          },
+          {
+            "acknowledgeComment": "Hono侧确认处理,请检查CPU负载",
+            "acknowledgedAt": "2026-11-29T10:00:28.614Z",
+            "acknowledgedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "createdAt": "2026-11-29T10:00:28.329Z",
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "id": "095d3cf6-13f8-4faa-b261-9c41fa3f3115",
+            "isResolved": true,
+            "message": "Hono测试告警",
+            "metadata": null,
+            "resolveComment": "Hono侧已扩容处理,负载已恢复到正常水平",
+            "resolvedAt": "2026-11-29T10:00:28.632Z",
+            "resolvedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "severity": "WARNING",
+            "solutionType": "FIXED",
+            "status": "RESOLVED",
+            "type": "CPU",
+            "updatedAt": "2026-11-29T10:00:28.632Z",
+            "userId": null
+          },
+          {
+            "acknowledgeComment": "批量确认,稍后统一处理这些告警项",
+            "acknowledgedAt": "2026-11-29T09:52:09.728Z",
+            "acknowledgedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "createdAt": "2026-11-29T09:52:09.459Z",
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "id": "cmx1nu41e00053zuj5akc2ks8",
+            "isResolved": true,
+            "message": "批量测试告警2",
+            "metadata": null,
+            "resolveComment": "重复告警合并处理并归档,已确认对业务无实际影响",
+            "resolvedAt": "2026-11-29T09:52:21.951Z",
+            "resolvedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "severity": "ERROR",
+            "solutionType": "DUPLICATE",
+            "status": "RESOLVED",
+            "type": "MEMORY",
+            "updatedAt": "2026-11-29T09:52:21.952Z",
+            "userId": null
+          },
+          {
+            "acknowledgeComment": "批量确认,稍后统一处理这些告警项",
+            "acknowledgedAt": "2026-11-29T09:52:09.728Z",
+            "acknowledgedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "createdAt": "2026-11-29T09:52:09.400Z",
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "id": "cmx1nu3zs00033zujzyht0cs2",
+            "isResolved": true,
+            "message": "批量测试告警1",
+            "metadata": null,
+            "resolveComment": "重复告警合并处理并归档,已确认对业务无实际影响",
+            "resolvedAt": "2026-11-29T09:52:21.951Z",
+            "resolvedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "severity": "ERROR",
+            "solutionType": "DUPLICATE",
+            "status": "RESOLVED",
+            "type": "MEMORY",
+            "updatedAt": "2026-11-29T09:52:21.952Z",
+            "userId": null
+          }
+        ],
+        "nextCursor": "cmx1nu3zs00033zujzyht0cs2",
+        "stats": [
+          {
+            "_count": {
+              "id": 4
+            },
+            "severity": "ERROR"
+          },
+          {
+            "_count": {
+              "id": 2
+            },
+            "severity": "WARNING"
+          },
+          {
+            "_count": {
+              "id": 1
+            },
+            "severity": "CRITICAL"
+          }
+        ]
+      },
+      "message": "Success",
+      "path": "/api/v1/devices/alerts/cursor",
+      "statusCode": 200,
+      "success": true
+    }
+  },
+  "alerts-recent": {
+    "status": 200,
+    "body": {
+      "data": {
+        "data": [
+          {
+            "acknowledgeComment": "Hono侧批量确认,稍后统一处理告警项",
+            "acknowledgedAt": "2026-11-29T10:00:30.088Z",
+            "acknowledgedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "createdAt": "2026-11-29T10:00:29.914Z",
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "id": "dea35300-bdbd-42ea-83b9-ca32d1cf791c",
+            "isResolved": true,
+            "message": "Hono批量2",
+            "metadata": null,
+            "resolveComment": "Hono侧重复告警合并处理,已确认对业务无影响",
+            "resolvedAt": "2026-11-29T10:00:30.104Z",
+            "resolvedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "severity": "ERROR",
+            "solutionType": "DUPLICATE",
+            "status": "RESOLVED",
+            "type": "MEMORY",
+            "updatedAt": "2026-11-29T10:00:30.104Z",
+            "userId": null
+          },
+          {
+            "acknowledgeComment": "Hono侧批量确认,稍后统一处理告警项",
+            "acknowledgedAt": "2026-11-29T10:00:30.088Z",
+            "acknowledgedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "createdAt": "2026-11-29T10:00:29.885Z",
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "id": "5804b442-1088-4037-a1b9-84200cdba8d1",
+            "isResolved": true,
+            "message": "Hono批量1",
+            "metadata": null,
+            "resolveComment": "Hono侧重复告警合并处理,已确认对业务无影响",
+            "resolvedAt": "2026-11-29T10:00:30.104Z",
+            "resolvedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "severity": "ERROR",
+            "solutionType": "DUPLICATE",
+            "status": "RESOLVED",
+            "type": "MEMORY",
+            "updatedAt": "2026-11-29T10:00:30.104Z",
+            "userId": null
+          },
+          {
+            "acknowledgeComment": "Hono侧确认处理,请检查CPU负载",
+            "acknowledgedAt": "2026-11-29T10:00:28.614Z",
+            "acknowledgedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "createdAt": "2026-11-29T10:00:28.329Z",
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "id": "095d3cf6-13f8-4faa-b261-9c41fa3f3115",
+            "isResolved": true,
+            "message": "Hono测试告警",
+            "metadata": null,
+            "resolveComment": "Hono侧已扩容处理,负载已恢复到正常水平",
+            "resolvedAt": "2026-11-29T10:00:28.632Z",
+            "resolvedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "severity": "WARNING",
+            "solutionType": "FIXED",
+            "status": "RESOLVED",
+            "type": "CPU",
+            "updatedAt": "2026-11-29T10:00:28.632Z",
+            "userId": null
+          },
+          {
+            "acknowledgeComment": "批量确认,稍后统一处理这些告警项",
+            "acknowledgedAt": "2026-11-29T09:52:09.728Z",
+            "acknowledgedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "createdAt": "2026-11-29T09:52:09.459Z",
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "id": "cmx1nu41e00053zuj5akc2ks8",
+            "isResolved": true,
+            "message": "批量测试告警2",
+            "metadata": null,
+            "resolveComment": "重复告警合并处理并归档,已确认对业务无实际影响",
+            "resolvedAt": "2026-11-29T09:52:21.951Z",
+            "resolvedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "severity": "ERROR",
+            "solutionType": "DUPLICATE",
+            "status": "RESOLVED",
+            "type": "MEMORY",
+            "updatedAt": "2026-11-29T09:52:21.952Z",
+            "userId": null
+          },
+          {
+            "acknowledgeComment": "批量确认,稍后统一处理这些告警项",
+            "acknowledgedAt": "2026-11-29T09:52:09.728Z",
+            "acknowledgedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "createdAt": "2026-11-29T09:52:09.400Z",
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "id": "cmx1nu3zs00033zujzyht0cs2",
+            "isResolved": true,
+            "message": "批量测试告警1",
+            "metadata": null,
+            "resolveComment": "重复告警合并处理并归档,已确认对业务无实际影响",
+            "resolvedAt": "2026-11-29T09:52:21.951Z",
+            "resolvedBy": "cmfqn1ylt00003zqng31cyqtj",
+            "severity": "ERROR",
+            "solutionType": "DUPLICATE",
+            "status": "RESOLVED",
+            "type": "MEMORY",
+            "updatedAt": "2026-11-29T09:52:21.952Z",
+            "userId": null
+          }
+        ],
+        "limit": 5,
+        "page": 1,
+        "stats": [
+          {
+            "_count": {
+              "id": 4
+            },
+            "severity": "ERROR"
+          },
+          {
+            "_count": {
+              "id": 2
+            },
+            "severity": "WARNING"
+          },
+          {
+            "_count": {
+              "id": 1
+            },
+            "severity": "CRITICAL"
+          }
+        ],
+        "total": 7
+      },
+      "message": "Success",
+      "path": "/api/v1/devices/alerts/recent",
+      "statusCode": 200,
+      "success": true
+    }
+  },
+  "metrics-list": {
+    "status": 200,
+    "body": {
+      "data": {
+        "data": [
+          {
+            "cpu": 10.5,
+            "custom": {
+              "source": "hono"
+            },
+            "device": {
+              "hostname": "update ser",
+              "id": "cmfqn3fcu00063zqnjt2p065c",
+              "ipAddress": "192.168.1.106",
+              "name": "Test Server"
+            },
+            "deviceId": "cmfqn3fcu00063zqnjt2p065c",
+            "disk": 30.5,
+            "id": "cb196882-f9e1-4f09-9cd8-dedbe042f40c",
+            "memory": 20.5,
+            "networkIn": null,
+            "networkOut": null,
+            "temperature": 50.5,
+            "uptime": 3600
+          },
+          {
+            "cpu": 42.5,
+            "custom": {
+              "env": "dev"
+            },
+            "device": {
+              "hostname": "update ser",
+              "id": "cmfqn3fcu00063zqnjt2p065c",
+              "ipAddress": "192.168.1.106",
+              "name": "Test Server"
+            },
+            "deviceId": "cmfqn3fcu00063zqnjt2p065c",
+            "disk": 30.1,
+            "id": "cmx1mjajx00013zsa17qkdmwd",
+            "memory": 61.3,
+            "networkIn": null,
+            "networkOut": null,
+            "temperature": 55.5,
+            "uptime": 7200
+          },
+          {
+            "aggregationLevel": "raw",
+            "cpu": 15,
+            "custom": null,
+            "device": {
+              "hostname": "update ser",
+              "id": "cmfqn3fcu00063zqnjt2p065c",
+              "ipAddress": "192.168.1.106",
+              "name": "Test Server"
+            },
+            "deviceId": "cmfqn3fcu00063zqnjt2p065c",
+            "disk": 99,
+            "id": "cmg0zfdg500293zetcnr2pdsa",
+            "memory": 29,
+            "networkIn": null,
+            "networkOut": null,
+            "temperature": null,
+            "uptime": null
+          },
+          {
+            "aggregationLevel": "raw",
+            "cpu": 37,
+            "custom": null,
+            "device": {
+              "hostname": "3000",
+              "id": "cmfqygepm00033zp0oo1ph6fl",
+              "ipAddress": "192.168.1.107",
+              "name": "user"
+            },
+            "deviceId": "cmfqygepm00033zp0oo1ph6fl",
+            "disk": 33,
+            "id": "cmg0zfd7400153zetmvb240y6",
+            "memory": 5,
+            "networkIn": null,
+            "networkOut": null,
+            "temperature": null,
+            "uptime": null
+          },
+          {
+            "aggregationLevel": "raw",
+            "cpu": 8,
+            "custom": null,
+            "device": {
+              "hostname": "update ser",
+              "id": "cmfqn3fcu00063zqnjt2p065c",
+              "ipAddress": "192.168.1.106",
+              "name": "Test Server"
+            },
+            "deviceId": "cmfqn3fcu00063zqnjt2p065c",
+            "disk": 42,
+            "id": "cmg0zfdfr00273zetdiokujpk",
+            "memory": 24,
+            "networkIn": null,
+            "networkOut": null,
+            "temperature": null,
+            "uptime": null
+          }
+        ],
+        "limit": 5,
+        "page": 1,
+        "total": 82
+      },
+      "message": "Success",
+      "path": "/api/v1/devices/metrics/list",
+      "statusCode": 200,
+      "success": true
+    }
+  },
+  "metrics-cursor": {
+    "status": 200,
+    "body": {
+      "data": {
+        "hasMore": false,
+        "items": [
+          {
+            "cpu": 10.5,
+            "custom": {
+              "source": "hono"
+            },
+            "device": {
+              "hostname": "update ser",
+              "id": "cmfqn3fcu00063zqnjt2p065c",
+              "ipAddress": "192.168.1.106",
+              "name": "Test Server"
+            },
+            "deviceId": "cmfqn3fcu00063zqnjt2p065c",
+            "disk": 30.5,
+            "id": "cb196882-f9e1-4f09-9cd8-dedbe042f40c",
+            "memory": 20.5,
+            "networkIn": null,
+            "networkOut": null,
+            "temperature": 50.5,
+            "uptime": 3600
+          },
+          {
+            "cpu": 42.5,
+            "custom": {
+              "env": "dev"
+            },
+            "device": {
+              "hostname": "update ser",
+              "id": "cmfqn3fcu00063zqnjt2p065c",
+              "ipAddress": "192.168.1.106",
+              "name": "Test Server"
+            },
+            "deviceId": "cmfqn3fcu00063zqnjt2p065c",
+            "disk": 30.1,
+            "id": "cmx1mjajx00013zsa17qkdmwd",
+            "memory": 61.3,
+            "networkIn": null,
+            "networkOut": null,
+            "temperature": 55.5,
+            "uptime": 7200
+          }
+        ],
+        "nextCursor": null
+      },
+      "message": "Success",
+      "path": "/api/v1/devices/metrics/cursor",
+      "statusCode": 200,
+      "success": true
+    }
+  },
+  "dashboard-stats": {
+    "status": 200,
+    "body": {
+      "data": {
+        "activeAlerts": 1,
+        "offlineDevices": 0,
+        "onlineDevices": 1,
+        "totalDevices": 3
+      },
+      "message": "Success",
+      "path": "/api/v1/dashboard/stats",
+      "statusCode": 200,
+      "success": true
+    }
+  },
+  "dashboard-trend": {
+    "status": 200,
+    "body": {
+      "data": {
+        "data": [
+          {
+            "degraded": "number",
+            "maintenance": "number",
+            "offline": "number",
+            "online": "number",
+            "unknown": "number"
+          }
+        ],
+        "endDate": "string",
+        "startDate": "string",
+        "timeRange": "string"
+      },
+      "message": "string",
+      "path": "string",
+      "statusCode": "number",
+      "success": "boolean"
+    }
+  },
+  "dashboard-health": {
+    "status": 403,
+    "body": {
+      "error": {
+        "code": "string",
+        "message": "string"
+      },
+      "success": "boolean"
+    }
+  },
+  "auth-profile": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createdAt": "string",
+        "email": "string",
+        "id": "string",
+        "isActive": "boolean",
+        "name": "string",
+        "role": "string",
+        "updatedAt": "string"
+      },
+      "message": "string",
+      "path": "string",
+      "statusCode": "number",
+      "success": "boolean"
+    }
+  },
+  "auth-admin-forbidden": {
+    "status": 403,
+    "body": {
+      "error": {
+        "code": "FORBIDDEN",
+        "message": "Forbidden resource"
+      },
+      "success": false
+    }
+  },
+  "auth-login-invalid": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "BAD_REQUEST",
+        "message": "email: 请输入有效的邮箱, password: 密码必须包含大小写字母、数字和特殊字符, 密码至少 6 位, 密码必须是字符串"
+      },
+      "success": false
+    }
+  },
+  "auth-register-invalid": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "BAD_REQUEST",
+        "message": "email: 请输入有效的邮箱, password: 密码必须包含大小写字母、数字和特殊字符, 密码至少 6 位, 密码必须是字符串, name: 请输入姓名, 姓名必须是字符串"
+      },
+      "success": false
+    }
+  },
+  "auth-refresh-invalid": {
+    "status": 422,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "缺少刷新令牌"
+      },
+      "success": false
+    }
+  },
+  "auth-forgot-password-invalid": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "BAD_REQUEST",
+        "message": "email: 请输入有效的邮箱"
+      },
+      "success": false
+    }
+  },
+  "auth-reset-password-invalid": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "BAD_REQUEST",
+        "message": "token: 令牌必须是字符串, password: 密码必须包含大小写字母、数字和特殊字符, 密码至少 6 位, 密码必须是字符串"
+      },
+      "success": false
+    }
+  },
+  "auth-logout": {
+    "status": 201,
+    "body": {
+      "success": true
+    }
+  },
+  "csrf-token": {
+    "status": 200,
+    "body": {
+      "data": {
+        "csrfToken": "string"
+      },
+      "message": "string",
+      "path": "string",
+      "statusCode": "number",
+      "success": "boolean"
+    }
+  },
+  "devices-create-invalid": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "BAD_REQUEST",
+        "message": "name: 设备名称长度应在 2-100 之间, 设备名称必须是字符串, ipAddress: IP 地址格式不正确"
+      },
+      "success": false
+    }
+  },
+  "devices-update-invalid": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "设备标识格式不正确"
+      },
+      "success": false
+    }
+  },
+  "devices-delete-missing": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "设备标识格式不正确"
+      },
+      "success": false
+    }
+  },
+  "metrics-create-invalid": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "BAD_REQUEST",
+        "message": "deviceId: 设备ID必须是字符串, cpu: CPU使用率必须是数字, memory: 内存使用率必须是数字, disk: 磁盘使用率必须是数字"
+      },
+      "success": false
+    }
+  },
+  "alerts-create-invalid": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "BAD_REQUEST",
+        "message": "deviceId: 设备ID必须是字符串, message: 告警消息必须是字符串, severity: 告警严重程度必须是 INFO, WARNING, ERROR, CRITICAL 之一"
+      },
+      "success": false
+    }
+  },
+  "alerts-acknowledge-invalid": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "BAD_REQUEST",
+        "message": "alertId: alertId should not be empty, alertId must be a string, comment: 处理意见长度必须在10-500字符之间, comment must be a string"
+      },
+      "success": false
+    }
+  },
+  "alerts-acknowledge-bulk-invalid": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "BAD_REQUEST",
+        "message": "alertIds: each value in alertIds must be a string, alertIds must be an array, comment: 处理意见长度必须在10-500字符之间, comment must be a string"
+      },
+      "success": false
+    }
+  },
+  "alerts-resolve-invalid": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "BAD_REQUEST",
+        "message": "alertId: alertId should not be empty, alertId must be a string, solutionType: solutionType must be one of the following values: , solutionType should not be empty, solutionType must be a string, comment: 解决说明长度必须在20-1000字符之间, comment must be a string"
+      },
+      "success": false
+    }
+  },
+  "alerts-resolve-bulk-invalid": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "BAD_REQUEST",
+        "message": "alertIds: each value in alertIds must be a string, alertIds must be an array, solutionType: solutionType must be one of the following values: , solutionType should not be empty, solutionType must be a string, comment: 解决说明长度必须在20-1000字符之间, comment must be a string"
+      },
+      "success": false
+    }
+  }
+}

@@ -1,5 +1,8 @@
+import { readFileSync, writeFileSync, existsSync } from "node:fs"
 import { ENDPOINTS } from "./endpoints.mjs"
 import { canonicalize, request, resolveContext } from "./lib.mjs"
+
+const BASELINE_PATH = new URL("./baseline.json", import.meta.url).pathname
 
 function parseOption(argv, name, fallback) {
   const index = argv.indexOf(`--${name}`)
@@ -19,53 +22,75 @@ function firstDifference(a, b) {
   return textA.slice(Math.max(0, cursor - 80), cursor + 80)
 }
 
-const portA = parseOption(process.argv.slice(2), "a", 3001)
-const portB = parseOption(process.argv.slice(2), "b", 3002)
+const REJECTED_STATUS = new Set([400, 401, 403, 404, 409, 422, 429])
+
+function matchesExpectation(result, endpoint, expected) {
+  if (endpoint.expect === "invalidError") {
+    const isRejected = REJECTED_STATUS.has(result.status)
+    const isStandardError = result.body !== null
+      && typeof result.body === "object"
+      && result.body.success === false
+    return isRejected && isStandardError
+  }
+  if (expected === undefined) {
+    return false
+  }
+  return result.status === expected.status
+    && JSON.stringify(canonicalize(result.body, endpoint.shapeOnly === true)) === JSON.stringify(expected.body)
+}
+
+const port = parseOption(process.argv.slice(2), "port", 3002)
+const isRecord = process.argv.includes("--record")
 const onlyArg = parseOption(process.argv.slice(2), "only", "")
 const onlyNames = onlyArg === "" ? null : new Set(onlyArg.split(","))
 const endpoints = ENDPOINTS.filter((endpoint) => onlyNames === null || onlyNames.has(endpoint.name))
-const baseUrlA = `http://localhost:${portA}`
-const baseUrlB = `http://localhost:${portB}`
+const baseUrl = `http://localhost:${port}`
 
-const ctx = await resolveContext(baseUrlA).catch(() => resolveContext(baseUrlB))
+const ctx = await resolveContext(baseUrl)
 
 let passed = 0
 const failed = []
+const baseline = {}
+const fileBaseline = existsSync(BASELINE_PATH)
+  ? JSON.parse(readFileSync(BASELINE_PATH, "utf8"))
+  : null
 for (const endpoint of endpoints) {
-  let resultA
-  let resultB
+  let result
   try {
-    resultA = await request(baseUrlA, endpoint, ctx)
+    result = await request(baseUrl, endpoint, ctx)
   } catch (error) {
-    failed.push({ name: endpoint.name, reason: `source unreachable: ${error.message}` })
-    console.log(`FAIL ${endpoint.name} (source unreachable)`)
+    failed.push({ name: endpoint.name, reason: `unreachable: ${error.message}` })
+    console.log(`FAIL ${endpoint.name} (unreachable)`)
     continue
   }
-  try {
-    resultB = await request(baseUrlB, endpoint, ctx)
-  } catch (error) {
-    failed.push({ name: endpoint.name, reason: `target unreachable: ${error.message}` })
-    console.log(`FAIL ${endpoint.name} (target unreachable)`)
-    continue
-  }
-  const canonicalA = canonicalize(resultA.body, endpoint.shapeOnly === true)
-  const canonicalB = canonicalize(resultB.body, endpoint.shapeOnly === true)
-  const sameStatus = resultA.status === resultB.status
-  const sameBody = JSON.stringify(canonicalA) === JSON.stringify(canonicalB)
-  if (sameStatus && sameBody) {
+  const expected = fileBaseline?.[endpoint.name]
+  const canonical = canonicalize(result.body, endpoint.shapeOnly === true)
+  if (isRecord) {
+    baseline[endpoint.name] = { status: result.status, body: canonical }
     passed += 1
-    console.log(`PASS ${endpoint.name} (${resultA.status})`)
+    continue
+  }
+  if (matchesExpectation(result, endpoint, expected)) {
+    passed += 1
+    console.log(`PASS ${endpoint.name} (${result.status})`)
   } else {
-    const reason = sameStatus ? "body differs" : `status ${resultA.status} vs ${resultB.status}`
+    const reason = expected === undefined
+      ? "missing in baseline"
+      : `status ${result.status} vs ${expected.status}`
     failed.push({ name: endpoint.name, reason })
     console.log(`FAIL ${endpoint.name} (${reason})`)
-    if (sameStatus) {
-      console.log(firstDifference(canonicalA, canonicalB))
+    if (expected !== undefined && result.status === expected.status) {
+      console.log(firstDifference(canonical, expected.body))
     }
   }
 }
 
-console.log(`\n${passed}/${endpoints.length} endpoints match between ${baseUrlA} and ${baseUrlB}`)
+if (isRecord) {
+  writeFileSync(BASELINE_PATH, JSON.stringify(baseline, null, 2) + "\n")
+  console.log(`\nrecorded ${passed}/${endpoints.length} endpoints into baseline.json`)
+} else {
+  console.log(`\n${passed}/${endpoints.length} endpoints match the baseline from ${baseUrl}`)
+}
 if (failed.length > 0) {
   console.log(`failed: ${failed.map((item) => item.name).join(", ")}`)
   process.exit(1)
