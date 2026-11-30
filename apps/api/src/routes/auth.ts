@@ -1,10 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { and, eq, gt, isNull, ne } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Next } from "hono";
 import { auth, getSessionFromCookieHeader, hashPasswordWithScrypt } from "../auth/adapter";
-import { db } from "../db";
-import { authAccount, authSession, authUser, users } from "../db/schema";
 import { BusinessError } from "../lib/errors";
 import { createLogger } from "../lib/logger";
 import {
@@ -16,17 +13,27 @@ import {
 import {
   applyAuthCookies,
   calculateRemainingSeconds,
+  buildRegistrationPassword,
+  createLegacyUser,
+  deleteUserSessionById,
+  deleteOtherUserSessions,
+  getCredentialPassword,
+  hasConflictingEmail,
   INVALID_CREDENTIALS_MESSAGE,
   LEGACY_REFRESH_COOKIE_NAME,
+  listUserSessions,
   mapBetterAuthError,
   readCookieValue,
   readJsonBody,
   readSessionExpiry,
   requireAuthenticatedUser,
+  savePasswordResetTokenForUser,
+  applyPasswordReset,
   SESSION_COOKIE_NAME,
   signInWithCookies,
   toAuthSuccessResponse,
   toSessionResponseRow,
+  touchUserLastLogin,
   type AuthRouteContext,
 } from "../services/auth";
 
@@ -76,31 +83,12 @@ function requireValidSessionToken(token: string) {
   return getSessionFromCookieHeader(`${SESSION_COOKIE_NAME}=${token}`);
 }
 
-async function findConflictingEmail(email: string): Promise<boolean> {  const [legacyUser] = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(and(eq(users.email, email), isNull(users.deletedAt)))
-    .limit(1);
-  if (legacyUser) {
-    return true;
-  }
-  const [authUserRow] = await db
-    .select({ id: authUser.id })
-    .from(authUser)
-    .where(eq(authUser.email, email))
-    .limit(1);
-  return authUserRow !== undefined;
-}
-
 export const authRoutes = new Hono()
   .post("/auth/login", createRateLimitMiddleware("login", 5, 60000), async (context) => {
     const body = parseLoginBody(await readJsonBody(context));
     try {
       const signInResult = await signInWithCookies(context, body.email, body.password);
-      await db
-        .update(users)
-        .set({ lastLoginAt: new Date(), updatedAt: new Date() })
-        .where(eq(users.id, signInResult.user.id));
+      await touchUserLastLogin(signInResult.user.id);
       return context.json(toAuthSuccessResponse(context, {
         user: signInResult.user,
         expiresIn: calculateRemainingSeconds(signInResult.expiresAt),
@@ -111,7 +99,7 @@ export const authRoutes = new Hono()
   })
   .post("/auth/register", createRateLimitMiddleware("register", 3, 3600000), async (context) => {
     const body = parseRegisterBody(await readJsonBody(context));
-    const hasConflict = await findConflictingEmail(body.email);
+    const hasConflict = await hasConflictingEmail(body.email);
     if (hasConflict) {
       throw new BusinessError("CONFLICT", EMAIL_CONFLICT_MESSAGE, 409);
     }
@@ -120,20 +108,12 @@ export const authRoutes = new Hono()
       returnHeaders: true,
     });
     applyAuthCookies(context, result.headers);
-    const [accountRow] = await db
-      .select({ password: authAccount.password })
-      .from(authAccount)
-      .where(eq(authAccount.userId, result.response.user.id))
-      .limit(1);
-    await db.insert(users).values({
+    const accountPassword = await getCredentialPassword(result.response.user.id);
+    await createLegacyUser({
       id: result.response.user.id,
       email: body.email,
-      password: accountRow?.password ?? hashPasswordWithScrypt(body.password),
+      password: buildRegistrationPassword(accountPassword, body.password),
       name: body.name,
-      role: "USER",
-      isActive: true,
-      lastLoginAt: new Date(),
-      updatedAt: new Date(),
     });
     const expiresAt = await readSessionExpiry(
       result.response.user.id,
@@ -181,29 +161,15 @@ export const authRoutes = new Hono()
     if (!session) {
       return context.json(toAuthSuccessResponse(context, []));
     }
-    const sessionRows = await db
-      .select({
-        id: authSession.id,
-        userAgent: authSession.userAgent,
-        ipAddress: authSession.ipAddress,
-        createdAt: authSession.createdAt,
-        expiresAt: authSession.expiresAt,
-      })
-      .from(authSession)
-      .where(eq(authSession.userId, userId));
-    const data = sessionRows
-      .sort((first, second) => second.createdAt.getTime() - first.createdAt.getTime())
-      .map((row) => toSessionResponseRow(row, session.session.id));
+    const sessionRows = await listUserSessions(userId);
+    const data = sessionRows.map((row) => toSessionResponseRow(row, session.session.id));
     return context.json(toAuthSuccessResponse(context, data));
   })
   .delete("/auth/sessions/:id", async (context) => {
     const { userId } = await requireAuthenticatedUser(context);
     const sessionId = context.req.param("id");
-    const deletedRows = await db
-      .delete(authSession)
-      .where(and(eq(authSession.id, sessionId), eq(authSession.userId, userId)))
-      .returning({ id: authSession.id });
-    if (deletedRows.length === 0) {
+    const isDeleted = await deleteUserSessionById(userId, sessionId);
+    if (!isDeleted) {
       throw new BusinessError("BAD_REQUEST", SESSION_NOT_FOUND_MESSAGE, 400);
     }
     return context.json(toAuthSuccessResponse(context, undefined));
@@ -213,9 +179,7 @@ export const authRoutes = new Hono()
     if (!session) {
       throw new BusinessError("BAD_REQUEST", "当前访问令牌不能为空", 400);
     }
-    await db
-      .delete(authSession)
-      .where(and(eq(authSession.userId, userId), ne(authSession.id, session.session.id)));
+    await deleteOtherUserSessions(userId, session.session.id);
     return context.json(toAuthSuccessResponse(context, undefined));
   })
   .get("/auth/admin", async (context) => {
@@ -237,53 +201,24 @@ export const authRoutes = new Hono()
   })
   .post("/auth/forgot-password", createRateLimitMiddleware("forgot-password", 3, 3600000), async (context) => {
     const body = parseForgotPasswordBody(await readJsonBody(context));
-    const [legacyUser] = await db
-      .select({ id: users.id, email: users.email })
-      .from(users)
-      .where(and(eq(users.email, body.email), isNull(users.deletedAt)))
-      .limit(1);
-    if (legacyUser) {
-      const resetToken = randomBytes(FORGOT_PASSWORD_TOKEN_BYTES).toString("hex");
-      await db
-        .update(users)
-        .set({
-          passwordResetToken: resetToken,
-          passwordResetExpiresAt: new Date(Date.now() + PASSWORD_RESET_TOKEN_TTL_MS),
-          updatedAt: new Date(),
-        })
-        .where(eq(users.id, legacyUser.id));
-      authLogger.info("发送密码重置邮件", { email: legacyUser.email });
+    const resetToken = randomBytes(FORGOT_PASSWORD_TOKEN_BYTES).toString("hex");
+    const notifiedEmail = await savePasswordResetTokenForUser(
+      body.email,
+      resetToken,
+      new Date(Date.now() + PASSWORD_RESET_TOKEN_TTL_MS)
+    );
+    if (notifiedEmail) {
+      authLogger.info("发送密码重置邮件", { email: notifiedEmail });
     }
     return context.json({ success: true }, 201);
   })
   .post("/auth/reset-password", createRateLimitMiddleware("reset-password", 5, 3600000), async (context) => {
     const body = parseResetPasswordBody(await readJsonBody(context));
-    const [legacyUser] = await db
-      .select({ id: users.id })
-      .from(users)
-      .where(and(
-        eq(users.passwordResetToken, body.token),
-        gt(users.passwordResetExpiresAt, new Date()),
-        isNull(users.deletedAt),
-      ))
-      .limit(1);
-    if (!legacyUser) {
+    const scryptPassword = hashPasswordWithScrypt(body.password);
+    const isReset = await applyPasswordReset(body.token, scryptPassword);
+    if (!isReset) {
       throw new BusinessError("BAD_REQUEST", INVALID_RESET_TOKEN_MESSAGE, 400);
     }
-    const scryptPassword = hashPasswordWithScrypt(body.password);
-    await db
-      .update(users)
-      .set({
-        password: scryptPassword,
-        passwordResetToken: null,
-        passwordResetExpiresAt: null,
-        updatedAt: new Date(),
-      })
-      .where(eq(users.id, legacyUser.id));
-    await db
-      .update(authAccount)
-      .set({ password: scryptPassword, updatedAt: new Date() })
-      .where(and(eq(authAccount.userId, legacyUser.id), eq(authAccount.providerId, "credential")));
     return context.json({ success: true }, 201);
   })
   .get("/csrf/token", (context) => {

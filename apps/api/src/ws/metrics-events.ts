@@ -1,6 +1,5 @@
 import type { Socket } from "socket.io";
 import type { MetricsPublisher } from "./publisher";
-import type { SocketAcknowledge } from "./socket-events";
 
 const DEFAULT_METRICS_DEVICE_ID = "local-dev-machine";
 
