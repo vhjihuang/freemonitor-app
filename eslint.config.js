@@ -10,7 +10,6 @@ export default [
       '**/dist/**',
       '**/node_modules/**',
       '**/coverage/**',
-      'apps/backend/docs/**',
       '**/.next/**',
       '**/*.config.*',
       '!**/.eslintrc*',

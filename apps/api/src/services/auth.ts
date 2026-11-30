@@ -1,10 +1,10 @@
-import { eq } from "drizzle-orm";
+import { and, eq, gt, isNull, ne } from "drizzle-orm";
 import type { Context } from "hono";
 import { APIError } from "better-auth";
-import { auth, getSessionFromCookieHeader } from "../auth/adapter";
+import { auth, getSessionFromCookieHeader, hashPasswordWithScrypt } from "../auth/adapter";
 import type { AuthSessionResult } from "../auth/adapter";
 import { db } from "../db";
-import { authSession } from "../db/schema";
+import { authAccount, authSession, authUser, users } from "../db/schema";
 import { BusinessError } from "../lib/errors";
 
 const DEV_FALLBACK_USER_ID = "cmfqn1ylt00003zqng31cyqtj";
@@ -177,6 +177,166 @@ function toSessionResponseRow(row: {
     lastActivityAt: null,
     isCurrent: row.id === currentSessionId,
   };
+}
+
+export type SessionRow = {
+  id: string;
+  userAgent: string | null;
+  ipAddress: string | null;
+  createdAt: Date;
+  expiresAt: Date;
+};
+
+export async function hasConflictingEmail(email: string): Promise<boolean> {
+  const [legacyUser] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.email, email), isNull(users.deletedAt)))
+    .limit(1);
+  if (legacyUser) {
+    return true;
+  }
+  const [authUserRow] = await db
+    .select({ id: authUser.id })
+    .from(authUser)
+    .where(eq(authUser.email, email))
+    .limit(1);
+  return authUserRow !== undefined;
+}
+
+export async function touchUserLastLogin(userId: string): Promise<void> {
+  await db
+    .update(users)
+    .set({ lastLoginAt: new Date(), updatedAt: new Date() })
+    .where(eq(users.id, userId));
+}
+
+export async function getCredentialPassword(userId: string): Promise<string | null> {
+  const [accountRow] = await db
+    .select({ password: authAccount.password })
+    .from(authAccount)
+    .where(eq(authAccount.userId, userId))
+    .limit(1);
+  return accountRow?.password ?? null;
+}
+
+export type CreateLegacyUserInput = {
+  id: string;
+  email: string;
+  password: string;
+  name: string;
+};
+
+export async function createLegacyUser(input: CreateLegacyUserInput): Promise<void> {
+  await db.insert(users).values({
+    id: input.id,
+    email: input.email,
+    password: input.password,
+    name: input.name,
+    role: "USER",
+    isActive: true,
+    lastLoginAt: new Date(),
+    updatedAt: new Date(),
+  });
+}
+
+export function buildRegistrationPassword(
+  accountPassword: string | null,
+  rawPassword: string
+): string {
+  return accountPassword ?? hashPasswordWithScrypt(rawPassword);
+}
+
+export async function listUserSessions(userId: string): Promise<SessionRow[]> {
+  const sessionRows = await db
+    .select({
+      id: authSession.id,
+      userAgent: authSession.userAgent,
+      ipAddress: authSession.ipAddress,
+      createdAt: authSession.createdAt,
+      expiresAt: authSession.expiresAt,
+    })
+    .from(authSession)
+    .where(eq(authSession.userId, userId));
+  return sessionRows.sort(
+    (first, second) => second.createdAt.getTime() - first.createdAt.getTime()
+  );
+}
+
+export async function deleteUserSessionById(
+  userId: string,
+  sessionId: string
+): Promise<boolean> {
+  const deletedRows = await db
+    .delete(authSession)
+    .where(and(eq(authSession.id, sessionId), eq(authSession.userId, userId)))
+    .returning({ id: authSession.id });
+  return deletedRows.length > 0;
+}
+
+export async function deleteOtherUserSessions(
+  userId: string,
+  currentSessionId: string
+): Promise<void> {
+  await db
+    .delete(authSession)
+    .where(and(eq(authSession.userId, userId), ne(authSession.id, currentSessionId)));
+}
+
+export async function savePasswordResetTokenForUser(
+  email: string,
+  resetToken: string,
+  expiresAt: Date
+): Promise<string | null> {
+  const [legacyUser] = await db
+    .select({ id: users.id, email: users.email })
+    .from(users)
+    .where(and(eq(users.email, email), isNull(users.deletedAt)))
+    .limit(1);
+  if (!legacyUser) {
+    return null;
+  }
+  await db
+    .update(users)
+    .set({
+      passwordResetToken: resetToken,
+      passwordResetExpiresAt: expiresAt,
+      updatedAt: new Date(),
+    })
+    .where(eq(users.id, legacyUser.id));
+  return legacyUser.email;
+}
+
+export async function applyPasswordReset(
+  resetToken: string,
+  scryptPassword: string
+): Promise<boolean> {
+  const [legacyUser] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(
+      eq(users.passwordResetToken, resetToken),
+      gt(users.passwordResetExpiresAt, new Date()),
+      isNull(users.deletedAt),
+    ))
+    .limit(1);
+  if (!legacyUser) {
+    return false;
+  }
+  await db
+    .update(users)
+    .set({
+      password: scryptPassword,
+      passwordResetToken: null,
+      passwordResetExpiresAt: null,
+      updatedAt: new Date(),
+    })
+    .where(eq(users.id, legacyUser.id));
+  await db
+    .update(authAccount)
+    .set({ password: scryptPassword, updatedAt: new Date() })
+    .where(and(eq(authAccount.userId, legacyUser.id), eq(authAccount.providerId, "credential")));
+  return true;
 }
 
 export {

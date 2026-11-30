@@ -50,20 +50,6 @@ module.exports = {
       to: { path: '^apps/[^/]+/src/(services|routes|controllers|ws)/' },
     },
     {
-      name: 'no-backend-import',
-      severity: 'error',
-      comment: '新栈不许 import 旧栈的任何模块。',
-      from: { path: '^apps/api/' },
-      to: { path: '^apps/backend/' },
-    },
-    {
-      name: 'no-nestjs-import',
-      severity: 'error',
-      comment: '新栈不许依赖 NestJS。',
-      from: { path: '^apps/api/' },
-      to: { path: 'node_modules/@nestjs' },
-    },
-    {
       name: 'better-auth-only-in-auth',
       severity: 'error',
       comment: '外部认证库只许出现在 auth/ 的适配文件里。',

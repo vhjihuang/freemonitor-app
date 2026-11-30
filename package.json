@@ -3,15 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "kill-port 3001 && turbo run dev",
+    "dev": "turbo run dev",
     "build": "turbo run build",
     "start": "turbo run start",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "arch": "depcruise --config .dependency-cruiser.cjs --ignore-known .dependency-cruiser-known-violations.json apps/backend/src",
-    "arch:update": "depcruise --config .dependency-cruiser.cjs --baseline .dependency-cruiser-known-violations.json apps/backend/src",
-    "docs:api": "cd apps/backend && npm run docs:generate",
-    "docs:serve": "cd apps/backend && npm run docs:serve",
+    "arch": "depcruise --config .dependency-cruiser.cjs apps/api/src",
+    "arch:update": "depcruise --config .dependency-cruiser.cjs --output baseline apps/api/src > .dependency-cruiser-known-violations.json",
     "clean": "rimraf node_modules pnpm-lock.yaml && pnpm -r exec -- rimraf node_modules || true"
   },
   "devDependencies": {
@@ -33,8 +31,6 @@
   },
   "pnpm": {
     "overrides": {
-      "@nestjs/common": "^10.0.0",
-      "@nestjs/core": "^10.0.0",
       "react": "^18.3.1",
       "react-dom": "^18.3.1",
       "@types/react": "^18.3.1",

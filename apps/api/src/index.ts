@@ -53,7 +53,7 @@ app.onError((error, context) => {
   return context.json(toErrorResponse(error, traceId), status);
 });
 
-const routeApp = app
+export const routeApp = app
   .get("/health", (context) => context.json({ status: "ok" }))
   .route("/api/v1", dashboardRoutes)
   .route("/api/v1", deviceRoutes)
