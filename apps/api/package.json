@@ -22,7 +22,7 @@
     "zod": "^4.1.13"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^22.19.0",
     "drizzle-kit": "^0.31.11",
     "typescript": "^7.0.2"
   }

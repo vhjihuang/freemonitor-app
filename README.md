@@ -23,7 +23,7 @@ docs/adr             架构决策记录
 
 ## 本地运行
 
-要求 Node 20 至 22、pnpm 10、Docker。
+要求 Node 22、pnpm 10、Docker。
 
 ```bash
 pnpm install

@@ -23,6 +23,6 @@
   "license": "MIT",
   "devDependencies": {
     "typescript": "^5.9.2",
-    "@types/node": "^20.14.0"
+    "@types/node": "^22.19.0"
   }
 }
