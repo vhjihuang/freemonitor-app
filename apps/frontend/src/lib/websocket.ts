@@ -507,7 +507,7 @@ export class WebSocketClient {
   
   // 获取最新的访问令牌
   private getLatestToken(): string {
-    // JWT令牌现在存储在httpOnly Cookie中，前端无法直接访问
+    // 会话凭据现在存储在httpOnly Cookie中，前端无法直接访问
     // 对于WebSocket连接，我们需要一个特殊的令牌获取机制
     // 这里返回一个占位符，实际的认证将在服务器端通过Cookie进行
     console.log('WebSocket: 使用Cookie认证机制');

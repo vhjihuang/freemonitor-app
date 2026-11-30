@@ -79,7 +79,7 @@ export default function Home() {
                 </div>
                 <h3 className="text-xl font-semibold mb-3 text-gray-900 dark:text-gray-100">安全保障</h3>
                 <p className="text-gray-600 dark:text-gray-400">
-                  采用JWT认证和加密传输，确保您的数据安全和隐私保护。
+                  采用会话认证和加密传输，确保您的数据安全和隐私保护。
                 </p>
               </div>
             </div>

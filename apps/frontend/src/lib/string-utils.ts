@@ -36,20 +36,6 @@ export function getArrayLast<T>(array: T[], count: number): T[] {
 }
 
 /**
- * 安全地解析JWT令牌
- * @param token 要解析的JWT令牌
- */
-export function parseJWT(token: string): any {
-  try {
-    if (!token || !token.includes('.')) return null;
-    return JSON.parse(atob(token.split('.')[1]));
-  } catch (error) {
-    console.error('解析JWT令牌失败:', error);
-    return null;
-  }
-}
-
-/**
  * 安全地清理和分割字符串
  * @param str 要处理的字符串
  * @param separator 分隔符
