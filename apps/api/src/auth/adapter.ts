@@ -10,6 +10,7 @@ import { createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { compare as compareBcrypt } from "bcryptjs";
 import { db } from "../db";
+import { resolveAllowedOrigins } from "../lib/allowed-origins";
 import {
   authAccount,
   authSession,
@@ -27,6 +28,8 @@ const DEV_FALLBACK_USER_EMAIL = "e2e@freemonitor.dev";
 const DEV_FALLBACK_USER_NAME = "E2E User";
 const DEV_FALLBACK_USER_ROLE = "USER";
 const DEFAULT_DEV_SECRET = "dev-secret-freemonitor-step4-not-for-production-1234567890";
+const AUTH_BASE_URL = process.env.BETTER_AUTH_URL || "http://localhost:3002";
+const TRUSTED_ORIGINS = resolveAllowedOrigins(process.env.CORS_ORIGIN);
 
 export type AuthSessionUser = {
   id: string;
@@ -175,8 +178,8 @@ async function upgradeLegacyPasswordAfterSignIn(
 
 export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET || DEFAULT_DEV_SECRET,
-  baseURL: "http://localhost:3002",
-  trustedOrigins: ["http://localhost:3000", "http://localhost:3001", "http://localhost:3002"],
+  baseURL: AUTH_BASE_URL,
+  trustedOrigins: TRUSTED_ORIGINS,
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: {

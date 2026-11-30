@@ -6,12 +6,13 @@ import { cors } from "hono/cors";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { BusinessError, toErrorResponse } from "./lib/errors";
 import { createLogger, requestTraceStorage } from "./lib/logger";
+import { resolveAllowedOrigins } from "./lib/allowed-origins";
 import { authRoutes } from "./routes/auth";
 import { dashboardRoutes } from "./routes/dashboard";
 import { deviceRoutes } from "./routes/device";
 import { initializeWebSocketGateway } from "./ws/gateway";
 
-const FRONTEND_ORIGIN = process.env.CORS_ORIGIN || "http://localhost:3000";
+const ALLOWED_ORIGINS = resolveAllowedOrigins(process.env.CORS_ORIGIN);
 
 type AppEnvironment = {
   Variables: {
@@ -22,7 +23,7 @@ type AppEnvironment = {
 const app = new Hono<AppEnvironment>();
 
 app.use(cors({
-  origin: FRONTEND_ORIGIN,
+  origin: ALLOWED_ORIGINS,
   allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowHeaders: ["Content-Type", "Authorization", "X-Request-ID"],
   credentials: true,
