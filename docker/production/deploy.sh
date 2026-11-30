@@ -27,9 +27,7 @@ if [ ! -f ".env" ]; then
     echo "      cp .env.example .env"
     echo "   2. 修改 .env 文件中的敏感配置："
     echo "      - POSTGRES_PASSWORD: 修改为强密码"
-    echo "      - JWT_SECRET: 修改为强随机密钥（至少32字符）"
-    echo "      - JWT_REFRESH_SECRET: 修改为强随机密钥（至少32字符）"
-    echo "      - CSRF_SECRET: 修改为强随机密钥（至少32字符）"
+    echo "      - BETTER_AUTH_SECRET: 修改为强随机密钥（至少32字符）"
 fi
 
 # 停止现有服务
@@ -59,7 +57,7 @@ docker-compose -f docker-compose.prod.yml ps
 # 等待后端服务健康检查通过
 echo "🔍 等待后端服务健康检查..."
 for i in {1..30}; do
-    if docker-compose -f docker-compose.prod.yml exec backend node -e "require('http').get('http://localhost:3001/api/health/live', (res) => {process.exit(res.statusCode === 200 ? 0 : 1)}).on('error', () => process.exit(1))" &> /dev/null; then
+    if docker-compose -f docker-compose.prod.yml exec api node -e "require('http').get('http://localhost:3002/health', (res) => {process.exit(res.statusCode === 200 ? 0 : 1)}).on('error', () => process.exit(1))" &> /dev/null; then
         echo "✅ 后端服务健康检查通过"
         break
     fi
@@ -80,7 +78,7 @@ done
 
 echo "✅ 部署完成！"
 echo "🌐 前端访问地址: http://localhost:3000"
-echo "🔧 后端 API 地址: http://localhost:3001"
+echo "🔧 后端 API 地址: http://localhost:3002"
 echo "📊 数据库地址: localhost:5432"
 echo "💾 Redis 地址: localhost:6379"
 
