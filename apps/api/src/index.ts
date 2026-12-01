@@ -5,6 +5,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { BusinessError, toErrorResponse } from "./lib/errors";
+import { runMigrations } from "./db/run-migrations";
 import { createLogger, requestTraceStorage } from "./lib/logger";
 import { resolveAllowedOrigins } from "./lib/allowed-origins";
 import { authRoutes } from "./routes/auth";
@@ -63,6 +64,8 @@ export const routeApp = app
 export type AppType = typeof routeApp;
 
 const port = Number(process.env.PORT) || 3002;
+
+await runMigrations();
 
 const server = serve({ fetch: app.fetch, port }, (info) => {
   createLogger("http").info("server started", { port: info.port });
