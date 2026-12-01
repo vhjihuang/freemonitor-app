@@ -48,6 +48,16 @@ pnpm dev
 | `pnpm arch` | 依赖方向检查 |
 | `pnpm --filter api typecheck` | 类型检查 |
 | `pnpm --filter api exec drizzle-kit push` | 同步 Drizzle schema |
+| `pnpm test:auth` | 认证流程回归，需 API 在 3002 运行 |
+| `pnpm test:ws` | WebSocket 回归，需 API 在 3002 运行 |
+
+契约校验需先登录才能解析设备 ID：
+
+```bash
+CONTRACT_EMAIL=user@example.com CONTRACT_PASSWORD='密码' node scripts/contract/compare.mjs
+```
+
+`--record` 与校验各自登录一次，间隔少于 70 秒会被限流拦截。
 
 ## 认证与安全
 
