@@ -77,7 +77,7 @@ export function RealtimeChartHeader({
             <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
           </Button>
         ) : (
-          <Button variant="outline" size="sm" disabled>
+          <Button variant="outline" size="sm" disabled aria-label="刷新数据">
             <RefreshCw className="h-4 w-4" />
           </Button>
         )}
