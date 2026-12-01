@@ -1,8 +1,3 @@
-/**
- * 响应处理工具函数
- * 提供统一的响应构建、解析和验证功能
- */
-
 import { 
   SuccessResponse, 
   ErrorResponse, 
@@ -12,9 +7,6 @@ import {
   ErrorDetails 
 } from './response.types';
 
-/**
- * 响应构建选项
- */
 export interface ResponseOptions {
   statusCode?: number;
   message?: string;
@@ -23,9 +15,6 @@ export interface ResponseOptions {
   timestamp?: string;
 }
 
-/**
- * 分页信息接口
- */
 export interface PaginationInfo {
   page: number;
   limit: number;
@@ -35,9 +24,6 @@ export interface PaginationInfo {
   hasPrev: boolean;
 }
 
-/**
- * 批量操作元数据
- */
 export interface BatchMeta {
   total: number;
   successful: number;
@@ -49,9 +35,6 @@ export interface BatchMeta {
   }>;
 }
 
-/**
- * 构建成功响应
- */
 export function createSuccessResponse<T>(
   data: T,
   options: ResponseOptions = {}
@@ -67,9 +50,6 @@ export function createSuccessResponse<T>(
   };
 }
 
-/**
- * 构建分页响应
- */
 export function createPaginatedResponse<T>(
   data: T[],
   pagination: PaginationInfo,
@@ -89,9 +69,6 @@ export function createPaginatedResponse<T>(
   };
 }
 
-/**
- * 构建批量操作响应
- */
 export function createBatchResponse<T>(
   data: T[],
   meta: BatchMeta,
@@ -109,9 +86,6 @@ export function createBatchResponse<T>(
   };
 }
 
-/**
- * 构建错误响应
- */
 export function createErrorResponse(
   error: {
     message: string;
@@ -121,7 +95,6 @@ export function createErrorResponse(
   },
   options: ResponseOptions = {}
 ): ErrorResponse {
-  // 生成唯一的traceId
   const traceId = options.requestId || generateTraceId();
   
   return {
@@ -136,38 +109,23 @@ export function createErrorResponse(
   };
 }
 
-/**
- * 生成唯一的traceId
- */
 function generateTraceId(): string {
   return Date.now().toString(36) + Math.random().toString(36).substring(2);
 }
 
-/**
- * 类型守卫：检查是否为成功响应
- */
 export function isSuccessResponse<T>(response: ApiResponse<T>): response is SuccessResponse<T> {
   return response.success === true;
 }
 
-/**
- * 类型守卫：检查是否为错误响应
- */
 export function isErrorResponse(response: ApiResponse<unknown>): response is ErrorResponse {
   return response.success === false;
 }
 
-/**
- * 类型守卫：检查是否为分页响应
- */
 export function isPaginatedResponse<T>(response: ApiResponse<T[]>): response is PaginatedResponse<T> {
   return isSuccessResponse(response) && 
          response.meta?.pagination !== undefined;
 }
 
-/**
- * 安全地提取响应数据
- */
 export function extractResponseData<T>(response: ApiResponse<T>): T | null {
   if (isSuccessResponse(response)) {
     return response.data;
@@ -175,9 +133,6 @@ export function extractResponseData<T>(response: ApiResponse<T>): T | null {
   return null;
 }
 
-/**
- * 提取错误信息
- */
 export function extractErrorInfo(response: ApiResponse<unknown>): {
   message: string;
   code: string;
@@ -195,13 +150,7 @@ export function extractErrorInfo(response: ApiResponse<unknown>): {
   return null;
 }
 
-/**
- * 响应数据转换器
- */
 export class ResponseTransformer {
-  /**
-   * 转换原始数据为标准响应格式
-   */
   static transform<T>(
     data: T,
     options: ResponseOptions = {}
@@ -209,9 +158,6 @@ export class ResponseTransformer {
     return createSuccessResponse(data, options);
   }
 
-  /**
-   * 转换错误为标准错误响应格式
-   */
   static transformError(
     error: Error | string,
     errorCode: string = 'INTERNAL_ERROR',
@@ -226,9 +172,6 @@ export class ResponseTransformer {
     );
   }
 
-  /**
-   * 批量转换数据
-   */
   static transformBatch<T, R>(
     items: T[],
     transformer: (item: T) => R,
@@ -259,22 +202,14 @@ export class ResponseTransformer {
   }
 }
 
-/**
- * 响应验证器
- */
 export class ResponseValidator {
-  /**
-   * 验证响应格式是否正确
-   */
   static validate(response: any): response is ApiResponse<unknown> {
     if (!response || typeof response !== 'object') {
       return false;
     }
 
-    // 验证基本字段
     if (typeof response.success !== 'boolean') return false;
 
-    // 根据 success 字段验证具体结构
     if (response.success === true) {
       const requiredFields = ['statusCode', 'message', 'timestamp'];
       const hasRequired = requiredFields.every(field => field in response);
@@ -289,7 +224,6 @@ export class ResponseValidator {
       
       return 'data' in response;
     } else {
-      // 验证错误响应格式
       if (!response.error || typeof response.error !== 'object') return false;
       
       const requiredErrorFields = ['code', 'message', 'traceId'];
@@ -305,26 +239,16 @@ export class ResponseValidator {
     }
   }
 
-  /**
-   * 验证是否为有效的成功响应
-   */
   static validateSuccess<T>(response: any): response is SuccessResponse<T> {
     return this.validate(response) && isSuccessResponse(response);
   }
 
-  /**
-   * 验证是否为有效的错误响应
-   */
   static validateError(response: any): response is ErrorResponse {
     return this.validate(response) && isErrorResponse(response);
   }
 
-  /**
-   * 验证时间戳是否有效（在最近24小时内）
-   */
   static validateTimestamp(response: ApiResponse<unknown>, maxAgeHours: number = 24): boolean {
     try {
-      // 对于错误响应，没有timestamp字段，直接返回true
       if (response.success === false) {
         return true;
       }
@@ -339,9 +263,6 @@ export class ResponseValidator {
   }
 }
 
-/**
- * 工具函数：创建标准化的 API 响应
- */
 export const ApiResponseUtils = {
   success: createSuccessResponse,
   error: createErrorResponse,

@@ -1,4 +1,3 @@
-// packages/types/src/alert.types.ts
 export interface Alert {
   id: string;
   deviceId: string;
@@ -16,7 +15,6 @@ export interface Alert {
   acknowledgedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
-  // 添加确认告警相关字段
   acknowledgedBy?: string;
   acknowledgeComment?: string;
   status: 'UNACKNOWLEDGED' | 'ACKNOWLEDGED' | 'IN_PROGRESS' | 'RESOLVED';
@@ -45,14 +43,12 @@ export interface AlertQueryDto {
   sortOrder?: 'asc' | 'desc';
 }
 
-// 添加确认告警DTO
 export interface AcknowledgeAlertDto {
   alertId: string;
-  comment: string; // 处理意见，10-500字符
+  comment: string;
 }
 
-// 添加批量确认告警DTO
 export interface BulkAcknowledgeAlertDto {
   alertIds: string[];
-  comment: string; // 处理意见，10-500字符
+  comment: string;
 }

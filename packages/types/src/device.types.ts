@@ -1,4 +1,3 @@
-// packages/types/src/device.types.ts
 export interface Device {
   id: string;
   name: string;

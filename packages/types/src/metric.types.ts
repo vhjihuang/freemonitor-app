@@ -1,4 +1,3 @@
-// packages/types/src/metric.types.ts
 export interface Metric {
   id: string;
   deviceId: string;

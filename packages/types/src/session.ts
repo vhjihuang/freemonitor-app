@@ -1,11 +1,10 @@
-// packages/types/src/session.ts
 export interface Session {
   id: string;
   userAgent: string;
   ipAddress: string;
-  createdAt: string; // ISO format date string
-  expiresAt: string; // ISO format date string
+  createdAt: string;
+  expiresAt: string;
   revoked: boolean;
-  lastActivityAt: string | null; // ISO format date string or null
+  lastActivityAt: string | null;
   isCurrent: boolean;
 }

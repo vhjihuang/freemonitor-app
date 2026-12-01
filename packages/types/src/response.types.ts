@@ -1,9 +1,3 @@
-/**
- * 统一响应格式类型定义
- * 提供类型安全的前后端数据交互
- */
-
-// 基础响应接口
 export interface BaseResponse {
   success: boolean;
   statusCode: number;
@@ -13,14 +7,12 @@ export interface BaseResponse {
   requestId?: string;
 }
 
-// 成功响应接口
 export interface SuccessResponse<T = any> extends BaseResponse {
   success: true;
   data: T;
   meta?: ResponseMeta;
 }
 
-// 错误响应接口
 export interface ErrorResponse {
   success: false;
   error: {
@@ -28,11 +20,10 @@ export interface ErrorResponse {
     message: string;
     traceId: string;
     details?: ErrorDetails;
-    stack?: string; // 仅开发环境
+    stack?: string;
   };
 }
 
-// 分页元数据
 export interface ResponseMeta {
   pagination?: {
     page: number;
@@ -49,7 +40,6 @@ export interface ResponseMeta {
   };
 }
 
-// 错误详情
 export interface ErrorDetails {
   field?: string;
   code?: string;
@@ -58,15 +48,12 @@ export interface ErrorDetails {
   value?: any;
 }
 
-// 联合类型
 export type ApiResponse<T = any> = SuccessResponse<T> | ErrorResponse;
 
-// 分页响应类型
 export interface PaginatedResponse<T> extends SuccessResponse<T[]> {
   meta: Required<Pick<ResponseMeta, 'pagination'>>;
 }
 
-// 批量操作响应
 export interface BatchResponse<T = any> extends BaseResponse {
   success: true;
   data: T[];
