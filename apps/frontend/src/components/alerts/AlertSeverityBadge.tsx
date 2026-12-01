@@ -1,4 +1,3 @@
-// src/components/alerts/AlertSeverityBadge.tsx
 import { Badge } from '@/components/ui/badge';
 import { AlertTriangle, Info } from 'lucide-react';
 

@@ -4,24 +4,20 @@ module.exports = {
     './src/app/**/*.{js,jsx,ts,tsx}',
     './src/components/**/*.{js,jsx,ts,tsx}',
   ],
-  // Tailwind CSS 优化配置
   future: {
-    hoverOnlyWhenSupported: true, // 仅在支持的浏览器上启用hover效果
+    hoverOnlyWhenSupported: true,
   },
   theme: {
   	extend: {
-      // 优化字体配置
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
         mono: ['var(--font-mono)', 'monospace'],
       },
-      // 优化圆角配置
   		borderRadius: {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'
   		},
-      // 优化颜色配置（保持不变但添加性能优化）
   		colors: {
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
@@ -64,7 +60,6 @@ module.exports = {
   				'5': 'hsl(var(--chart-5))'
   			}
       },
-      // 优化动画配置
       keyframes: {
         'accordion-down': {
           from: { height: '0' },
@@ -83,9 +78,7 @@ module.exports = {
   },
   plugins: [
     require("tailwindcss-animate"),
-    // 添加CSS清理插件以移除未使用的样式
     function({ addBase, addComponents, addUtilities, theme }) {
-      // 自定义工具类优化
       addUtilities({
         '.scrollbar-hide': {
           '-ms-overflow-style': 'none',
@@ -104,12 +97,9 @@ module.exports = {
       })
     }
   ],
-  // 优化配置
   corePlugins: {
-    // 禁用一些不常用的功能以减少CSS大小
-    preflight: true, // 保持基础样式重置
+    preflight: true,
   },
-  // 清理未使用的CSS（仅在生产环境）
   purge: process.env.NODE_ENV === 'production' ? {
     content: [
       './src/app/**/*.{js,jsx,ts,tsx}',

@@ -12,7 +12,6 @@ import Link from 'next/link'
 import { rpc } from '@/lib/rpc'
 import { validatePassword } from '@freemonitor/types'
 
-// 将使用useSearchParams的组件提取为独立的客户端组件
 function ResetPasswordForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -44,7 +43,6 @@ function ResetPasswordForm() {
       return
     }
     
-    // 使用共享的密码验证函数
     const passwordValidation = validatePassword(password);
     if (!passwordValidation.isValid) {
       setError(passwordValidation.errorMessage || '密码不符合要求')
@@ -61,10 +59,8 @@ function ResetPasswordForm() {
       })
       setMessage('密码重置成功！')
       
-      // 禁用表单输入
       setIsLoading(true)
       
-      // 重置成功后3秒跳转到登录页，并显示倒计时
       let countdownValue = 3
       setCountdown(countdownValue)
       
@@ -229,7 +225,6 @@ function ResetPasswordForm() {
   )
 }
 
-// 加载状态组件
 function ResetPasswordFallback() {
   return (
     <div className="container flex h-screen w-screen flex-col items-center justify-center">
@@ -250,7 +245,6 @@ function ResetPasswordFallback() {
   )
 }
 
-// 主页面组件，使用Suspense边界包装动态组件
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={<ResetPasswordFallback />}>

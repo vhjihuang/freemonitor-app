@@ -7,8 +7,8 @@ import { usePermissionCheck } from '@/hooks/usePermissionCheck';
 
 interface AuthGuardProps {
   children: React.ReactNode;
-  roles?: Role[]; // 可选的角色检查
-  redirectTo?: string; // 自定义重定向路径
+  roles?: Role[];
+  redirectTo?: string;
 }
 
 export function AuthGuard({ 
@@ -18,10 +18,8 @@ export function AuthGuard({
 }: AuthGuardProps) {
   const router = useRouter();
   const [isRedirecting, setIsRedirecting] = useState(false);
-  // 使用优化后的 usePermissionCheck，获取所有需要的认证状态
   const { isAllowed, isLoading, isAuthenticated } = usePermissionCheck(roles);
 
-  // 处理认证和权限检查
   useEffect(() => {
     if (isLoading) {
       return;
@@ -40,7 +38,6 @@ export function AuthGuard({
     }
   }, [isAuthenticated, isLoading, isAllowed, roles, router, redirectTo]);
 
-  // 在权限验证期间显示加载状态
   if (isLoading || isRedirecting) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -52,16 +49,13 @@ export function AuthGuard({
     );
   }
 
-  // 未认证时渲染 null，等待重定向
   if (!isAuthenticated) {
     return null;
   }
 
-  // 检查用户角色是否满足要求
   if (roles && roles.length > 0 && !isAllowed) {
     return null;
   }
 
-  // 权限验证通过，渲染子组件
   return <>{children}</>;
 }

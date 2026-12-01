@@ -1,6 +1,5 @@
 import { WebSocketClient } from './websocket';
 
-// Mock Socket.IO client
 const mockSocket = {
   connected: false,
   id: 'test-socket-id',
@@ -52,7 +51,6 @@ describe('WebSocketClient', () => {
     it('连接成功时应重置重连状态', () => {
       client.connect();
       
-      // 模拟连接成功
       const connectHandler = mockSocket.on.mock.calls.find(call => call[0] === 'connect')[1];
       connectHandler();
       
@@ -182,10 +180,8 @@ describe('WebSocketClient', () => {
     it('应该正确返回连接状态', () => {
       client.connect();
       
-      // 未连接状态
       expect(client.isConnected()).toBe(false);
       
-      // 模拟连接成功
       mockSocket.connected = true;
       expect(client.isConnected()).toBe(true);
     });

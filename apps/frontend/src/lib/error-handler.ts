@@ -1,9 +1,3 @@
-/**
- * 统一错误处理工具
- * 提供标准化的错误处理和用户提示功能
- */
-
-// 错误类型枚举
 export enum ErrorType {
   AUTH = 'AUTH',
   NETWORK = 'NETWORK',
@@ -12,7 +6,6 @@ export enum ErrorType {
   UNKNOWN = 'UNKNOWN'
 }
 
-// 标准化错误接口
 export interface StandardizedError {
   type: ErrorType;
   message: string;
@@ -21,7 +14,6 @@ export interface StandardizedError {
   details?: any;
 }
 
-// 错误映射表
 const ERROR_MESSAGE_MAP: Record<string, string> = {
   'Invalid credentials': '邮箱或密码错误',
   'User not found': '用户不存在',
@@ -36,22 +28,14 @@ const ERROR_MESSAGE_MAP: Record<string, string> = {
   'Request failed with status code 500': '服务器内部错误，请稍后重试',
 };
 
-/**
- * 标准化错误对象
- * @param error 原始错误对象
- * @returns 标准化错误对象
- */
 export function standardizeError(error: any): StandardizedError {
-  // 如果已经是标准化错误，直接返回
   if (error && typeof error === 'object' && 'type' in error && 'userMessage' in error) {
     return error as StandardizedError;
   }
 
-  // 处理Error实例
   if (error instanceof Error) {
     const message = error.message;
     
-    // 查找匹配的用户友好消息
     let userMessage = message;
     for (const [key, value] of Object.entries(ERROR_MESSAGE_MAP)) {
       if (message.includes(key)) {
@@ -60,7 +44,6 @@ export function standardizeError(error: any): StandardizedError {
       }
     }
     
-    // 根据错误消息确定错误类型
     let type = ErrorType.UNKNOWN;
     if (message.includes('Invalid credentials') || message.includes('User not found') || message.includes('Invalid token')) {
       type = ErrorType.AUTH;
@@ -81,7 +64,6 @@ export function standardizeError(error: any): StandardizedError {
     };
   }
   
-  // 处理字符串错误
   if (typeof error === 'string') {
     let userMessage = error;
     for (const [key, value] of Object.entries(ERROR_MESSAGE_MAP)) {
@@ -98,7 +80,6 @@ export function standardizeError(error: any): StandardizedError {
     };
   }
   
-  // 处理其他类型错误
   const message = JSON.stringify(error);
   return {
     type: ErrorType.UNKNOWN,
@@ -107,32 +88,16 @@ export function standardizeError(error: any): StandardizedError {
   };
 }
 
-/**
- * 格式化错误消息用于用户显示
- * @param error 错误对象
- * @returns 用户友好的错误消息
- */
 export function formatUserErrorMessage(error: any): string {
   const standardizedError = standardizeError(error);
   return standardizedError.userMessage;
 }
 
-/**
- * 格式化错误消息用于日志记录
- * @param error 错误对象
- * @returns 详细的错误消息
- */
 export function formatLogErrorMessage(error: any): string {
   const standardizedError = standardizeError(error);
   return `[${standardizedError.type}] ${standardizedError.message}`;
 }
 
-/**
- * 创建认证错误
- * @param message 错误消息
- * @param userMessage 用户友好的错误消息
- * @returns 标准化错误对象
- */
 export function createAuthError(message: string, userMessage?: string): StandardizedError {
   return {
     type: ErrorType.AUTH,
@@ -141,12 +106,6 @@ export function createAuthError(message: string, userMessage?: string): Standard
   };
 }
 
-/**
- * 创建网络错误
- * @param message 错误消息
- * @param userMessage 用户友好的错误消息
- * @returns 标准化错误对象
- */
 export function createNetworkError(message: string, userMessage?: string): StandardizedError {
   return {
     type: ErrorType.NETWORK,
@@ -155,12 +114,6 @@ export function createNetworkError(message: string, userMessage?: string): Stand
   };
 }
 
-/**
- * 创建验证错误
- * @param message 错误消息
- * @param userMessage 用户友好的错误消息
- * @returns 标准化错误对象
- */
 export function createValidationError(message: string, userMessage?: string): StandardizedError {
   return {
     type: ErrorType.VALIDATION,
@@ -169,12 +122,6 @@ export function createValidationError(message: string, userMessage?: string): St
   };
 }
 
-/**
- * 创建服务器错误
- * @param message 错误消息
- * @param userMessage 用户友好的错误消息
- * @returns 标准化错误对象
- */
 export function createServerError(message: string, userMessage?: string): StandardizedError {
   return {
     type: ErrorType.SERVER,

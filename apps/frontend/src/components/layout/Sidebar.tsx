@@ -26,7 +26,6 @@ export function Sidebar({ currentPath = '/dashboard', onCollapseChange }: Sideba
   const router = useRouter();
   const { user } = useAuth();
 
-  // 通知父组件侧边栏折叠状态变化
   useEffect(() => {
     if (onCollapseChange) {
       onCollapseChange(isCollapsed);
@@ -44,7 +43,6 @@ export function Sidebar({ currentPath = '/dashboard', onCollapseChange }: Sideba
     { name: '告警中心', href: '/alerts', icon: Bell },
     { name: '会话管理', href: '/sessions', icon: Shield },
     { name: '系统设置', href: '/settings', icon: Settings },
-    // 仅在开发环境中显示测试数据页面链接
     ...(process.env.NODE_ENV === 'development' ? [
       { name: '测试数据', href: '/test-data', icon: BarChart3 }
     ] : [])
@@ -60,7 +58,6 @@ export function Sidebar({ currentPath = '/dashboard', onCollapseChange }: Sideba
 
   return (
     <div className={`${isCollapsed ? 'w-16' : 'w-64'} bg-gray-900 text-white h-screen transition-all duration-300 ease-in-out flex flex-col`}>
-      {/* Logo */}
       <div className="h-16 flex items-center justify-between px-4 border-b border-gray-800">
         {!isCollapsed && (
           <a href="/dashboard" className="text-lg font-bold text-white hover:text-gray-200 transition-colors">
@@ -75,7 +72,6 @@ export function Sidebar({ currentPath = '/dashboard', onCollapseChange }: Sideba
         </button>
       </div>
 
-      {/* Navigation */}
       <nav className="flex-1 px-2 py-4 space-y-1">
         {menuItems.map((item) => (
           <a
@@ -93,7 +89,6 @@ export function Sidebar({ currentPath = '/dashboard', onCollapseChange }: Sideba
         ))}
       </nav>
 
-      {/* User Section */}
       <div className="border-t border-gray-800 p-4">
         {!isCollapsed && user && (
           <div className="mb-4">

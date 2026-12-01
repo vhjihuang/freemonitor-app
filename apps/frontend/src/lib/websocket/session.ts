@@ -1,7 +1,5 @@
 export const COOKIE_AUTH_TOKEN = 'cookie-auth';
 
-// 获取有效的访问令牌
-// 会话凭据存储在 httpOnly Cookie 中，前端无法直接访问，只确认用户已通过前端认证
 export async function getValidCookieAuthToken(): Promise<string | null> {
   if (typeof window === 'undefined') return null;
 

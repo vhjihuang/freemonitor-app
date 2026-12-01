@@ -57,7 +57,6 @@ const useFormField = () => {
   return {
     id,
     name: fieldContext.name,
-    // 确保所有ID都基于FormItem的id，服务器端和客户端一致
     formItemId: id,
     formDescriptionId: `${id}-description`,
     formMessageId: `${id}-message`,
@@ -77,7 +76,6 @@ const FormItem = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & { fieldName?: string }
 >(({ className, fieldName, ...props }, ref) => {
-  // 使用稳定的ID生成方式，基于字段名称，避免服务器端和客户端渲染不匹配
   const id = fieldName ? `form-${fieldName}` : React.useId()
 
   return (

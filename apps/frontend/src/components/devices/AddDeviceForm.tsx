@@ -17,7 +17,6 @@ interface AddDeviceFormProps {
   loading?: boolean;
 }
 
-// 定义验证schema
 const addDeviceSchema = z.object({
   name: z.string().min(1, '设备名称不能为空').max(100, '设备名称长度不能超过100个字符'),
   ipAddress: z.string().min(1, 'IP地址不能为空').refine(
@@ -56,7 +55,6 @@ export function AddDeviceForm({ onSubmit, onCancel, loading = false }: AddDevice
 
   const handleSubmit = async (data: FormData) => {
     try {
-      // 处理标签
       const tags = data.tags && data.tags.trim().length > 0
         ? data.tags.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0)
         : [];

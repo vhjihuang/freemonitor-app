@@ -1,4 +1,3 @@
-// WebSocket 配置接口
 export interface WebSocketConfig {
   token: string;
   deviceId?: string;
@@ -9,7 +8,6 @@ export interface WebSocketConfig {
   onAlertNotification?: (data: AlertNotification) => void;
 }
 
-// 设备指标更新事件
 export interface DeviceMetricsUpdate {
   deviceId: string;
   metrics: {
@@ -24,7 +22,6 @@ export interface DeviceMetricsUpdate {
   timestamp: string;
 }
 
-// 告警通知事件
 export interface AlertNotification {
   alertId: string;
   deviceId: string;
@@ -34,7 +31,6 @@ export interface AlertNotification {
   resolved?: boolean;
 }
 
-// 连接统计信息
 export interface ConnectionStats {
   connected: boolean;
   id?: string;

@@ -24,26 +24,21 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
-
-
 export default function DevicesPage() {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('all')
   const [type, setType] = useState<string>('all')
   const [page] = useState(1)
-  const [limit] = useState(20) // 固定每页显示20条记录
+  const [limit] = useState(20)
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingDevice, setEditingDevice] = useState<Device | null>(null);
   const [deviceToDelete, setDeviceToDelete] = useState<Device | null>(null);
   const { addToast } = useToastContext();
   
-  // 直接使用 useAuth 获取用户信息
   const { user } = useAuth();
   
-  // 由于页面已经通过 DashboardLayout 的 AuthGuard 保护，这里只需要检查特定UI权限
-  // DashboardLayout 已经确保用户至少有 USER 权限，所以只需要检查更细粒度的权限
-  const canAddDevice = !!user; // 所有能访问此页面的用户都可以添加设备
+  const canAddDevice = !!user;
   
   const { data: devicesResponse, isLoading, error, refetch } = useDevices({ 
     search: search || undefined,
@@ -53,19 +48,16 @@ export default function DevicesPage() {
     limit: limit > 0 ? limit : undefined
   })
 
-  // 自动刷新数据
   useEffect(() => {
     const interval = setInterval(() => {
       refetch();
-    }, 30000); // 每30秒刷新一次
+    }, 30000);
     
     return () => clearInterval(interval);
-  }, []); // 使用空依赖数组，避免refetch变化时创建新定时器
+  }, []);
 
   const deleteDevice = useDeleteDevice();
   
-  // 获取所有设备用于统计
-  // 获取所有设备用于统计，不应用搜索、状态和类型过滤
   const { data: allDevicesResponse } = useDevices({});
   
   const devices = devicesResponse || [];

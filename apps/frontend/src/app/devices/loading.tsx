@@ -1,4 +1,3 @@
-// apps/frontend/src/app/devices/loading.tsx
 export default function Loading() {
   return (
     <div className="container mx-auto py-6">

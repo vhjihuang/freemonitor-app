@@ -1,4 +1,3 @@
-// apps/frontend/src/hooks/useSessions.ts
 import { useState, useEffect } from 'react';
 import { useAuth } from './useAuth';
 import { Session } from '@freemonitor/types';
@@ -11,7 +10,6 @@ export const useSessions = () => {
   const { user } = useAuth();
   const { addToast } = useToastContext();
 
-  // 获取会话列表
   const fetchSessions = async () => {
     try {
       setLoading(true);
@@ -25,11 +23,9 @@ export const useSessions = () => {
     }
   };
 
-  // 撤销单个会话
   const handleRevokeSession = async (sessionId: string) => {
     try {
       await unwrap<void>(rpc.api.v1.auth.sessions[':id'].$delete({ param: { id: sessionId } }));
-      // 更新本地状态
       setSessions(sessions.filter(session => session.id !== sessionId));
       addToast({ title: '会话已撤销', variant: 'success' });
     } catch (error) {
@@ -38,11 +34,9 @@ export const useSessions = () => {
     }
   };
 
-  // 登出其他设备
   const handleRevokeOtherSessions = async () => {
     try {
       await unwrap<void>(rpc.api.v1.auth.sessions.$delete());
-      // 重新获取会话列表
       await fetchSessions();
       addToast({ title: '其他设备已登出', variant: 'success' });
     } catch (error) {
@@ -51,7 +45,6 @@ export const useSessions = () => {
     }
   };
 
-  // 组件挂载时获取会话列表
   useEffect(() => {
     if (user) {
       fetchSessions();

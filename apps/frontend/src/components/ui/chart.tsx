@@ -1,4 +1,3 @@
-// src/components/ui/chart.tsx
 'use client';
 
 import * as React from 'react';
@@ -6,7 +5,6 @@ import * as RechartsPrimitive from 'recharts';
 
 import { cn } from '@/lib/utils';
 
-// Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: '', dark: '.dark' } as const;
 
 export type ChartConfig = {
@@ -44,7 +42,6 @@ const ChartContainer = React.forwardRef<
     >['children'];
   }
 >(({ id, className, children, config, ...props }, ref) => {
-  // 使用稳定的ID生成方式，避免服务器端和客户端渲染不匹配
   const chartId = id || `chart-${Math.random().toString(36).substr(2, 9)}`;
 
   return (
@@ -323,7 +320,6 @@ const ChartLegendContent = React.forwardRef<
 );
 ChartLegendContent.displayName = 'ChartLegendContent';
 
-// Helper to extract item config from a payload.
 function getPayloadConfigFromPayload(
   config: ChartConfig,
   payload: any,

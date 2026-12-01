@@ -1,4 +1,3 @@
-// apps/frontend/src/app/devices/error.tsx
 'use client';
 
 import { useEffect } from 'react';

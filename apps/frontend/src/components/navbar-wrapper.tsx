@@ -5,23 +5,20 @@ import { Navbar } from './navbar';
 import { ToastContainer } from '@/components/ui/toast-container';
 import { Toaster } from '@/components/ui/sonner';
 
-// 布局类型
 type LayoutType = 'default' | 'auth' | 'dashboard' | 'fullscreen';
 
 interface NavbarWrapperProps {
   children: React.ReactNode;
-  layout?: LayoutType; // 布局类型
-  className?: string;   // 自定义样式类
+  layout?: LayoutType;
+  className?: string;
 }
 
-// 不需要显示导航栏的路由
 const HIDE_NAVBAR_ROUTES = [
   '/login',
   '/register',
   '/auth'
 ];
 
-// 获取布局对应的样式类
 function getLayoutClass(layout: LayoutType): string {
   const baseClass = "flex flex-col min-h-screen";
   
@@ -44,8 +41,6 @@ export function NavbarWrapper({
 }: NavbarWrapperProps) {
   const pathname = usePathname();
   
-  // 决定是否显示导航栏
-  // dashboard布局和auth布局都不显示顶部导航栏
   const shouldShowNavbar = layout !== 'dashboard' && 
                           layout !== 'auth' &&
                           !HIDE_NAVBAR_ROUTES.some(path => 

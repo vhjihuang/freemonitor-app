@@ -1,4 +1,3 @@
-// apps/frontend/src/app/sessions/page.tsx
 'use client';
 
 import { useState } from 'react';
@@ -34,11 +33,9 @@ export default function SessionsPage() {
   const { sessions, loading, handleRevokeSession, handleRevokeOtherSessions } = useSessions();
   const [isRevokeOtherDialogOpen, setIsRevokeOtherDialogOpen] = useState(false);
 
-  // 解析User-Agent字符串获取设备信息
   const parseUserAgent = (userAgent: string) => {
     if (!userAgent) return '未知设备';
     
-    // 简单的设备类型检测
     if (userAgent.includes('Mobile')) return '移动设备';
     if (userAgent.includes('Tablet')) return '平板设备';
     if (userAgent.includes('Windows')) return 'Windows设备';
@@ -48,16 +45,13 @@ export default function SessionsPage() {
     return '未知设备';
   };
 
-  // 处理登出其他设备确认
   const handleRevokeOtherConfirm = async () => {
     await handleRevokeOtherSessions();
     setIsRevokeOtherDialogOpen(false);
   };
 
-  // 当前会话标识（基于后端返回的isCurrent字段）
   const isCurrentSession = (session: Session) => {
     const result = session.isCurrent;
-    // console.log('Checking session:', session.id, 'isCurrent:', result, 'UserAgent:', session.userAgent);
     return result;
   };
 
@@ -173,9 +167,7 @@ export default function SessionsPage() {
                               <DialogFooter>
                                 <Button 
                                   variant="outline" 
-                                  onClick={() => {
-                                    // 关闭对话框的逻辑由Dialog组件自动处理
-                                  }}
+                                  onClick={() => {}}
                                 >
                                   取消
                                 </Button>

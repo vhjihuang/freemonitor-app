@@ -40,7 +40,7 @@ const getStatusVariant = (status: string) => {
     case 'OFFLINE':
       return 'destructive';
     case 'DEGRADED':
-      return 'secondary'; // 将warning改为secondary，因为Badge组件不支持warning类型
+      return 'secondary';
     case 'UNKNOWN':
       return 'secondary';
     case 'MAINTENANCE':

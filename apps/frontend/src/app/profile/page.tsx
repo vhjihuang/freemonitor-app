@@ -1,8 +1,3 @@
-/*
- * 测试页面 - 用于验证权限控制系统
- * 此页面展示了如何根据不同用户角色显示不同内容
- * 在生产环境中应删除此页面
- */
 'use client';
 
 import { useAuth } from '@/hooks/useAuth';

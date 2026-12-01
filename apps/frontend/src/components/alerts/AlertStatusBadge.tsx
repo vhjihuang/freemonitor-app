@@ -1,4 +1,3 @@
-// src/components/alerts/AlertStatusBadge.tsx
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, Clock, Minus, RotateCcw } from 'lucide-react';
 

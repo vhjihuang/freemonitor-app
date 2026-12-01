@@ -1,4 +1,3 @@
-// src/components/ui/data-table.tsx
 import * as React from "react"
 import {
   ColumnDef,
@@ -77,10 +76,8 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className="space-y-4">
-      {/* 搜索和过滤控件 */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-1 items-center space-x-2">
-          {/* 搜索框 */}
           {searchableColumns.length > 0 && (
             <Input
               placeholder="搜索..."
@@ -92,7 +89,6 @@ export function DataTable<TData, TValue>({
             />
           )}
           
-          {/* 过滤器 */}
           {filterableColumns.map((filter) => {
             const column = table.getColumn(filter.id)
             const selectedValue = column?.getFilterValue() as string ?? "all"
@@ -115,17 +111,14 @@ export function DataTable<TData, TValue>({
           })}
         </div>
         
-        {/* 列可见性控制 */}
         <Select onValueChange={(value) => {
           if (value === "reset") {
-            // 重置所有列的可见性
             table.getAllColumns().forEach(column => {
               if (column.getCanHide()) {
                 column.toggleVisibility(true);
               }
             });
           } else {
-            // 切换特定列的可见性
             const column = table.getColumn(value);
             if (column && column.getCanHide()) {
               column.toggleVisibility(!column.getIsVisible());
@@ -154,7 +147,6 @@ export function DataTable<TData, TValue>({
         </Select>
       </div>
       
-      {/* 表格 */}
       <div className="rounded-md border">
         <Table>
           <TableHeader>
@@ -200,7 +192,6 @@ export function DataTable<TData, TValue>({
         </Table>
       </div>
       
-      {/* 分页控件 */}
       <div className="flex items-center justify-between px-2">
         <div className="flex-1 text-sm text-muted-foreground">
           {table.getFilteredSelectedRowModel().rows.length} of{" "}

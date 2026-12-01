@@ -2,13 +2,6 @@
 
 import { useEffect, useState } from 'react';
 
-/**
- * 关键CSS内联组件
- * 
- * 该组件负责将关键CSS内联到页面中，以提高页面加载性能。
- * 关键CSS包含渲染首屏内容所需的最小样式集，
- * 减少了关键渲染路径中的阻塞资源数量。
- */
 export default function CriticalCssInliner() {
   const [criticalCss, setCriticalCss] = useState<string>('');
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
@@ -17,11 +10,9 @@ export default function CriticalCssInliner() {
   useEffect(() => {
     const loadCriticalCss = async () => {
       try {
-        // 尝试从服务器加载关键CSS
         const response = await fetch('/critical.css');
         
         if (!response.ok) {
-          // 如果加载失败，尝试加载备用关键CSS
           const fallbackResponse = await fetch('/critical.min.css');
           
           if (!fallbackResponse.ok) {
@@ -44,11 +35,9 @@ export default function CriticalCssInliner() {
       }
     };
 
-    // 只有在生产环境中才加载关键CSS
     if (process.env.NODE_ENV === 'production') {
       loadCriticalCss();
     } else {
-      // 开发环境中的轻量级替代方案
       setCriticalCss(`
         :root {
           --background: 0 0% 100%;
@@ -107,12 +96,10 @@ export default function CriticalCssInliner() {
     }
   }, []);
 
-  // 如果加载失败或者正在加载，返回null
   if (!isLoaded && !error) {
     return null;
   }
 
-  // 如果发生错误，返回一个基本的内联样式，以避免页面样式丢失
   if (error) {
     return (
       <style
@@ -160,7 +147,6 @@ export default function CriticalCssInliner() {
     );
   }
 
-  // 返回内联的关键CSS
   return (
     <style
       dangerouslySetInnerHTML={{

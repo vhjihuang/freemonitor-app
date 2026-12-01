@@ -34,7 +34,6 @@ export function LoadingSpinner({
   );
 }
 
-// 页面级加载组件
 export function PageLoading() {
   return (
     <div className="flex items-center justify-center min-h-screen">

@@ -26,15 +26,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
-// 自定义IP地址验证
 const ipValidation = (val: string) => {
   const ipv4Regex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
-  // 允许空值（因为hostname是可选的，但IP地址是必填的，会在表单验证中处理）
   if (!val) return false;
   return ipv4Regex.test(val);
 };
 
-// 更新表单验证模式以匹配后端DTO
 const deviceFormSchema = z.object({
   name: z.string().min(1, '设备名称不能为空'),
   hostname: z.string().optional(),
@@ -83,7 +80,6 @@ export function DeviceForm({ device, onSuccess, onCancel }: DeviceFormProps) {
     setError(null);
     try {
       if (device) {
-        // 确保传入正确的参数格式
         await updateDevice.mutateAsync({ 
           id: device.id, 
           data: {
@@ -103,7 +99,6 @@ export function DeviceForm({ device, onSuccess, onCancel }: DeviceFormProps) {
       onSuccess();
     } catch (error: any) {
       console.error('Failed to save device:', error);
-      // 使用标准的错误处理方式
       if (error instanceof Error) {
         setError(error.message);
       } else {
@@ -124,7 +119,6 @@ export function DeviceForm({ device, onSuccess, onCancel }: DeviceFormProps) {
         )}
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* 设备名称 - 必填 */}
           <FormField
             control={form.control}
             name="name"
@@ -139,7 +133,6 @@ export function DeviceForm({ device, onSuccess, onCancel }: DeviceFormProps) {
             )}
           />
 
-          {/* IP地址 - 必填 */}
           <FormField
             control={form.control}
             name="ipAddress"
@@ -154,7 +147,6 @@ export function DeviceForm({ device, onSuccess, onCancel }: DeviceFormProps) {
             )}
           />
 
-          {/* 主机名 */}
           <FormField
             control={form.control}
             name="hostname"
@@ -169,7 +161,6 @@ export function DeviceForm({ device, onSuccess, onCancel }: DeviceFormProps) {
             )}
           />
 
-          {/* 设备类型 */}
           <FormField
             control={form.control}
             name="type"
@@ -193,7 +184,6 @@ export function DeviceForm({ device, onSuccess, onCancel }: DeviceFormProps) {
             )}
           />
 
-          {/* 设备状态 */}
           <FormField
             control={form.control}
             name="status"
@@ -219,7 +209,6 @@ export function DeviceForm({ device, onSuccess, onCancel }: DeviceFormProps) {
             )}
           />
 
-          {/* 位置 */}
           <FormField
             control={form.control}
             name="location"
@@ -234,7 +223,6 @@ export function DeviceForm({ device, onSuccess, onCancel }: DeviceFormProps) {
             )}
           />
 
-          {/* 标签 */}
           <FormField
             control={form.control}
             name="tags"
@@ -254,7 +242,6 @@ export function DeviceForm({ device, onSuccess, onCancel }: DeviceFormProps) {
           />
         </div>
 
-        {/* 描述 */}
         <FormField
           control={form.control}
           name="description"
@@ -274,7 +261,6 @@ export function DeviceForm({ device, onSuccess, onCancel }: DeviceFormProps) {
           )}
         />
 
-        {/* 按钮 */}
         <div className="flex justify-end gap-2 pt-4">
           <Button type="button" variant="outline" onClick={onCancel} disabled={isLoading}>
             取消

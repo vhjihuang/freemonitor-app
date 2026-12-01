@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rpc, unwrap } from '@/lib/rpc';
 
-/**
- * 仪表盘统计数据接口定义
- */
 interface DashboardStats {
   onlineDevices: number;
   offlineDevices: number;
@@ -12,38 +9,25 @@ interface DashboardStats {
   lastUpdated: string;
 }
 
-/**
- * 获取仪表盘统计数据的API路由
- * 主要功能：
- * 1. 在构建时返回静态数据，避免动态服务器错误
- * 2. 在运行时动态获取数据
- * 3. 在开发环境提供模拟数据
- */
-// 分层缓存策略，提高数据及时性
-// 根据数据类型设置不同的缓存时间，优化监控场景下的及时性
 interface CacheEntry {
   data: DashboardStats;
   timestamp: number;
   dataType: 'critical' | 'normal' | 'slow';
 }
 
-// 分层缓存配置
 const CACHE_CONFIGS = {
-  critical: 5 * 1000,    // 关键数据（设备状态、告警）：5秒缓存
-  normal: 15 * 1000,     // 一般数据（统计信息）：15秒缓存
-  slow: 30 * 1000,       // 缓慢变化数据（历史统计）：30秒缓存
+  critical: 5 * 1000,
+  normal: 15 * 1000,
+  slow: 30 * 1000,
 };
 
-// 缓存存储
 let cachedStats: CacheEntry | null = null;
 
 export async function GET(request: NextRequest) {
   try {
-    // 检查是否是构建时（静态生成）
     const isBuildTime = process.env.NEXT_PHASE === 'phase-production-build';
     
     if (isBuildTime) {
-      // 构建时返回静态数据，避免动态服务器错误
       const staticStats: DashboardStats = {
         onlineDevices: 0,
         offlineDevices: 0,
@@ -58,10 +42,8 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // 检查缓存
     const now = Date.now();
     if (cachedStats) {
-      // 根据数据类型确定缓存时长
       const cacheDuration = CACHE_CONFIGS[cachedStats.dataType];
       if ((now - cachedStats.timestamp) < cacheDuration) {
         return NextResponse.json({
@@ -71,11 +53,9 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // 运行时：从请求头获取token
     const token = request.headers.get('authorization')?.replace('Bearer ', '');
     
     if (!token) {
-      // 如果没有token，返回开发环境的模拟数据
       if (process.env.NODE_ENV === 'development') {
         const mockStats: DashboardStats = {
           onlineDevices: 15,
@@ -85,7 +65,6 @@ export async function GET(request: NextRequest) {
           lastUpdated: new Date().toISOString(),
         };
 
-        // 更新缓存
         cachedStats = {
           data: mockStats,
           timestamp: now,
@@ -105,14 +84,12 @@ export async function GET(request: NextRequest) {
     }
 
     try {
-      // 使用 RPC 客户端获取数据（服务端调用无浏览器 cookie，由 3002 侧认证决定成败）
       const data = await unwrap<DashboardStats>(rpc.api.v1.dashboard.stats.$get());
 
-      // 更新缓存
       cachedStats = {
         data,
         timestamp: now,
-        dataType: 'critical' // 实时数据为关键类型
+        dataType: 'critical'
       };
 
       return NextResponse.json({
@@ -122,7 +99,6 @@ export async function GET(request: NextRequest) {
     } catch (apiError) {
       console.error('API client error:', apiError);
       
-      // API错误时返回开发环境的模拟数据
       if (process.env.NODE_ENV === 'development') {
         const mockStats: DashboardStats = {
           onlineDevices: 15,
@@ -132,7 +108,6 @@ export async function GET(request: NextRequest) {
           lastUpdated: new Date().toISOString(),
         };
 
-        // 更新缓存
         cachedStats = {
           data: mockStats,
           timestamp: now,
@@ -151,7 +126,6 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('Error fetching dashboard stats:', error);
     
-    // 返回模拟数据用于开发环境
     if (process.env.NODE_ENV === 'development') {
       const mockStats: DashboardStats = {
         onlineDevices: 15,

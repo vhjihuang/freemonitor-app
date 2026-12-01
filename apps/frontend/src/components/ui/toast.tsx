@@ -1,10 +1,7 @@
-// src/components/ui/toast.tsx
 import React from 'react';
 
-// 定义Toast的variant类型
 export type ToastVariant = 'success' | 'error' | 'warning' | 'info';
 
-// 定义Toast组件的props类型
 export interface ToastProps {
   id: string;
   title: string;
@@ -13,7 +10,6 @@ export interface ToastProps {
   onClose: (id: string) => void;
 }
 
-// 定义variant对应的样式
 const variantStyles = {
   success: 'bg-green-500 text-white',
   error: 'bg-red-500 text-white',
@@ -21,7 +17,6 @@ const variantStyles = {
   info: 'bg-blue-500 text-white',
 };
 
-// 定义variant对应的图标
 const variantIcons = {
   success: '✓',
   error: '✗',
@@ -36,7 +31,6 @@ export const Toast: React.FC<ToastProps> = ({
   variant,
   onClose 
 }) => {
-  // 处理关闭事件
   const handleClose = () => {
     onClose(id);
   };

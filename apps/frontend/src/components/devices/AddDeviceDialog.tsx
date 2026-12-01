@@ -26,7 +26,6 @@ export function AddDeviceDialog({ open, onOpenChange, onSuccess }: AddDeviceDial
       onOpenChange(false);
     } catch (err: any) {
       console.error('创建设备失败:', err);
-      // 提取具体的错误信息
       let errorMessage = '创建设备失败';
       if (err.response?.data?.message) {
         errorMessage = err.response.data.message;

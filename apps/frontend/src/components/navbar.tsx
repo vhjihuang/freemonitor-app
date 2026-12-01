@@ -19,7 +19,6 @@ export function Navbar() {
 
   const handleLogout = () => {
     logout();
-    // 刷新页面以更新认证状态
     window.location.reload();
   };
 

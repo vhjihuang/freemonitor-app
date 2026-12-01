@@ -11,7 +11,6 @@ export function HighlightText({ text, searchTerm, className = '' }: HighlightTex
     return <span className={className}>{text}</span>;
   }
 
-  // 创建正则表达式，忽略大小写
   const regex = new RegExp(`(${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
   const parts = text.split(regex);
 

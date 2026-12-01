@@ -1,4 +1,3 @@
-// src/components/alerts/AcknowledgeAlertDialog.tsx
 import { useState } from 'react';
 import {
   AlertDialog,

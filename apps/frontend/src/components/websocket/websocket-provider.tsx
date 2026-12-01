@@ -93,7 +93,6 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }
 
   const isWsConnected = useCallback(() => rawIsConnected(), [rawIsConnected]);
 
-  // 初始化认证状态（仅记录，不自动连接）
   useEffect(() => {
     const authenticated = !!user;
     console.log('WebSocket Provider: 初始化认证状态', {
@@ -104,7 +103,6 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }
     lastAuthStateRef.current = { isAuthenticated: authenticated, user };
   }, []);
 
-  // 监听全局认证状态变化（仅记录状态，不自动管理连接）
   useEffect(() => {
     const handleAuthStateChange = (event: CustomEvent) => {
       const { isAuthenticated, user } = event.detail;
@@ -123,7 +121,6 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }
     };
   }, []);
 
-  // 清理连接 - 只在页面完全卸载时清理，不在组件卸载时清理（避免 Fast Refresh 断开连接）
   useEffect(() => {
     const handleBeforeUnload = () => {
       disconnect();

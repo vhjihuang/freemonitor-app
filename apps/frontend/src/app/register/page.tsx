@@ -1,4 +1,3 @@
-// apps/frontend/src/app/register/page.tsx
 'use client';
 
 import { useState } from 'react';
@@ -15,10 +14,8 @@ export default function RegisterPage() {
     try {
       setError(null);
       
-      // 使用 auth.ts 中的 register 函数
       await register(email, password, name);
 
-      // 重定向到仪表板（替换当前路由）
       router.replace('/dashboard');
       router.refresh();
     } catch (err) {

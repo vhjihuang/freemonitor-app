@@ -8,27 +8,22 @@ import { useDashboardStats } from '@/hooks/useDashboardStats';
 export function StatsOverview() {
   const { isAuthenticated, isLoading } = useAuth();
   
-  // 使用React Query获取仪表盘统计数据
   const { 
     data: stats, 
     error: statsError, 
     isLoading: statsLoading,
-    isFetching: statsFetching, // 添加这个属性，检查数据是否正在后台获取
+    isFetching: statsFetching,
   } = useDashboardStats({
-    staleTime: 30 * 1000, // 30秒缓存，与服务器端缓存保持一致
-    refetchOnWindowFocus: false, // 禁用窗口聚焦时刷新
-    refetchOnReconnect: false, // 禁用网络重连时刷新
-    enabled: isAuthenticated, // 只有在认证成功时才启用
+    staleTime: 30 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    enabled: isAuthenticated,
   });
 
-  // 计算加载状态和错误状态
-  // 只在首次加载时显示加载状态，背景获取时显示现有数据
   const loading = isLoading || (statsLoading && !stats);
   const error = statsError ? getErrorMessage(statsError) : null;
-  // 后台获取时只更新数据，不显示加载状态
   const isRefreshing = statsFetching && stats;
 
-  // 错误消息处理函数
   function getErrorMessage(error: Error): string {
     if (error.message.includes('认证') || error.message.includes('401')) {
       return '认证已过期，请重新登录';
@@ -39,7 +34,6 @@ export function StatsOverview() {
     return '无法获取仪表盘数据，请稍后重试';
   }
 
-  // 认证加载中
   if (isLoading) {
     return (
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -51,7 +45,6 @@ export function StatsOverview() {
     );
   }
 
-  // 未认证状态
   if (!isAuthenticated) {
     return (
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -63,7 +56,6 @@ export function StatsOverview() {
     );
   }
 
-  // 数据加载中
   if (loading) {
     return (
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -75,7 +67,6 @@ export function StatsOverview() {
     );
   }
 
-  // 后台刷新时显示微妙的加载指示器，但保持显示现有数据
   if (isRefreshing) {
     return (
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -115,7 +106,6 @@ export function StatsOverview() {
     );
   }
 
-  // 错误状态
   if (error) {
     return (
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -127,7 +117,6 @@ export function StatsOverview() {
     );
   }
 
-  // 无数据状态
   if (!stats) {
     return (
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

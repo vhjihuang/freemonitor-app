@@ -1,4 +1,3 @@
-// src/components/ui/toast-demo.tsx
 'use client';
 
 import { useToastContext } from '@/components/providers/toast-provider';

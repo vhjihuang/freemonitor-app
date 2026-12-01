@@ -31,7 +31,6 @@ export function DeviceSearchFilter({
 }: DeviceSearchFilterProps) {
   const [localSearch, setLocalSearch] = useState(searchValue);
 
-  // 实时搜索防抖
   useEffect(() => {
     const timer = setTimeout(() => {
       onSearchChange(localSearch);
@@ -40,11 +39,9 @@ export function DeviceSearchFilter({
     return () => clearTimeout(timer);
   }, [localSearch, onSearchChange]);
 
-  // 快捷键支持
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       try {
-        // Ctrl/Cmd + K 聚焦搜索框
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
           e.preventDefault();
           const searchInput = document.getElementById('search');
@@ -61,7 +58,6 @@ export function DeviceSearchFilter({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // 同步外部搜索值变化
   useEffect(() => {
     setLocalSearch(searchValue);
   }, [searchValue]);
@@ -192,7 +188,6 @@ export function DeviceSearchFilter({
         </div>
       </div>
 
-      {/* 筛选结果统计和活动筛选器 */}
       {(hasActiveFilters || (totalCount !== undefined && filteredCount !== undefined)) && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {totalCount !== undefined && filteredCount !== undefined && (

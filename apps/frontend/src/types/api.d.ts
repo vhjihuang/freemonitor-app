@@ -1,4 +1,3 @@
-// src/types/api.d.ts
 import { Alert } from '@freemonitor/types';
 
 export interface AlertStats {

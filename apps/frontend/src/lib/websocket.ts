@@ -238,7 +238,6 @@ export class WebSocketClient {
   }
 }
 
-// React Hook 封装
 export const useWebSocket = (config: WebSocketConfig) => {
   const [client] = React.useState(() => new WebSocketClient(config));
 
@@ -263,5 +262,4 @@ export const useWebSocket = (config: WebSocketConfig) => {
   };
 };
 
-// 默认导出实例
 export default WebSocketClient;

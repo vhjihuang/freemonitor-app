@@ -1,4 +1,3 @@
-// src/components/alerts/ResolveAlertDialog.tsx
 import { useState } from 'react';
 import {
   AlertDialog,

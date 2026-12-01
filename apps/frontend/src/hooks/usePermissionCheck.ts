@@ -1,4 +1,3 @@
-// src/hooks/usePermissionCheck.ts
 'use client';
 
 import { Role } from '@freemonitor/types';
