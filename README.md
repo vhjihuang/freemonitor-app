@@ -46,7 +46,7 @@ pnpm dev
 | `pnpm build` | 构建全部工作区 |
 | `pnpm lint` | ESLint 检查 |
 | `pnpm arch` | 依赖方向检查 |
-| `pnpm --filter api typecheck` | 类型检查 |
+| `cd apps/api && pnpm typecheck` | 类型检查 |
 | `pnpm --filter api exec drizzle-kit push` | 同步 Drizzle schema |
 | `pnpm test:auth` | 认证流程回归，需 API 在 3002 运行 |
 | `pnpm test:ws` | WebSocket 回归，需 API 在 3002 运行 |
