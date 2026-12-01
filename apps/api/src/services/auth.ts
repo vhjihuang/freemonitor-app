@@ -7,9 +7,6 @@ import { db } from "../db";
 import { authAccount, authSession, authUser, users } from "../db/schema";
 import { BusinessError } from "../lib/errors";
 
-const DEV_FALLBACK_USER_ID = "cmfqn1ylt00003zqng31cyqtj";
-const DEV_FALLBACK_USER_EMAIL = "e2e@freemonitor.dev";
-const DEV_FALLBACK_USER_NAME = "E2E User";
 const PRODUCTION_INVALID_TOKEN_MESSAGE = "Invalid or missing authentication token.";
 const INVALID_CREDENTIALS_MESSAGE = "无效的邮箱或密码";
 const SESSION_COOKIE_NAME = "better-auth.session_token";
@@ -65,34 +62,14 @@ function mapBetterAuthError(error: unknown, fallbackMessage: string): never {
   throw error;
 }
 
-function buildDevFallbackProfileUser(): Record<string, unknown> {
-  const now = new Date().toISOString();
-  return {
-    id: DEV_FALLBACK_USER_ID,
-    email: DEV_FALLBACK_USER_EMAIL,
-    name: DEV_FALLBACK_USER_NAME,
-    role: "USER",
-    isActive: true,
-    createdAt: now,
-    updatedAt: now,
-  };
-}
-
 async function requireAuthenticatedUser(context: AuthRouteContext): Promise<{
-  session: AuthSessionResult | null;
+  session: AuthSessionResult;
   userId: string;
   profileUser: Record<string, unknown>;
 }> {
   const session = await getSessionFromCookieHeader(context.req.header("cookie"));
   if (!session) {
-    if (isProductionEnvironment()) {
-      throw toUnauthorized(PRODUCTION_INVALID_TOKEN_MESSAGE);
-    }
-    return {
-      session,
-      userId: DEV_FALLBACK_USER_ID,
-      profileUser: buildDevFallbackProfileUser(),
-    };
+    throw toUnauthorized(PRODUCTION_INVALID_TOKEN_MESSAGE);
   }
   return {
     session,

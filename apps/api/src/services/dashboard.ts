@@ -7,7 +7,6 @@ const STATS_CACHE_TTL_MS = 30000;
 const LONG_CACHE_TTL_MS = 60000;
 const TREND_MAX_DEVICES = 1000;
 const DEFAULT_TIME_RANGE = "24h";
-const DEFAULT_USER_ID = "cmfqn1ylt00003zqng31cyqtj";
 const TIME_RANGE_TO_INTERVAL_MS: Record<string, number> = {
   "1h": 5 * 60 * 1000,
   "6h": 15 * 60 * 1000,
@@ -92,12 +91,8 @@ function toEmptyStats(): DashboardStats {
   };
 }
 
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string";
-}
-
 export async function getDashboardStats(userId: string): Promise<DashboardStats> {
-  const resolvedUserId = isNonEmptyString(userId) ? userId : DEFAULT_USER_ID;
+  const resolvedUserId = userId;
   const cacheKey = `dashboard-stats-${resolvedUserId}`;
   const cachedStats = readCache<DashboardStats>(cacheKey);
   if (cachedStats !== undefined) {

@@ -64,11 +64,39 @@ export function canonicalize(payload, shapeOnly) {
   return shapeOnly ? toShape(cleaned) : sortDeep(cleaned)
 }
 
+const SESSION = { cookie: null }
+
+async function ensureSession(baseUrl) {
+  if (SESSION.cookie) {
+    return
+  }
+  const email = process.env.CONTRACT_EMAIL
+  const password = process.env.CONTRACT_PASSWORD
+  if (!email || !password) {
+    return
+  }
+  const response = await fetch(baseUrl + "/api/v1/auth/login", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  })
+  const cookies = response.headers.getSetCookie()
+  SESSION.cookie = cookies.map((item) => item.split(";")[0]).join("; ") || null
+}
+
 export async function request(baseUrl, endpoint, ctx) {
+  await ensureSession(baseUrl)
   const path = typeof endpoint.path === "function" ? endpoint.path(ctx) : endpoint.path
+  const headers = {}
+  if (endpoint.body !== undefined) {
+    headers["content-type"] = "application/json"
+  }
+  if (SESSION.cookie) {
+    headers.cookie = SESSION.cookie
+  }
   const response = await fetch(baseUrl + path, {
     method: endpoint.method,
-    headers: endpoint.body === undefined ? undefined : { "content-type": "application/json" },
+    headers: Object.keys(headers).length > 0 ? headers : undefined,
     body: endpoint.body === undefined ? undefined : JSON.stringify(endpoint.body),
   })
   const text = await response.text()

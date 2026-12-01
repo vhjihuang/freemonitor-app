@@ -1,9 +1,9 @@
 import { Hono } from "hono";
 import { getSessionFromCookieHeader } from "../auth/adapter";
+import { requireSessionUser } from "../auth/require-session-user";
 import { BusinessError } from "../lib/errors";
 import { getDashboardStats, getDeviceStatusTrend, getSystemHealth } from "../services/dashboard";
 
-const DEV_USER_ID = "cmfqn1ylt00003zqng31cyqtj";
 const HEALTH_ALLOWED_ROLES = new Set(["ADMIN", "OPERATOR"]);
 
 function toSuccessResponse(
@@ -32,7 +32,8 @@ function toSuccessResponse(
 
 export const dashboardRoutes = new Hono()
   .get("/dashboard/stats", async (context) => {
-    const data = await getDashboardStats(DEV_USER_ID);
+    const user = await requireSessionUser(context.req.header("cookie"));
+    const data = await getDashboardStats(user.id);
     return context.json(toSuccessResponse(context, data));
   })
   .get("/dashboard/trend", async (context) => {

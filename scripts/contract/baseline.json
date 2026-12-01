@@ -143,7 +143,7 @@
         ],
         "type": "IOT",
         "updatedAt": "2025-12-23T12:52:20.066Z",
-        "userId": "cmfqn1ylt00003zqng31cyqtj"
+        "userId": "BFvqHKbqdDKJ6vaaFqD9tQzs64kL2AeR"
       },
       "message": "Success",
       "path": "/api/v1/devices/cmjil4c8100033zlceh50pzfp",
@@ -190,7 +190,7 @@
             "status": "RESOLVED",
             "type": "MEMORY",
             "updatedAt": "2026-11-29T10:00:30.104Z",
-            "userId": null
+            "userId": "WxNKTd7mme18ZOxFeUhfkffPR3uK1yzU"
           },
           {
             "acknowledgeComment": "Hono侧批量确认,稍后统一处理告警项",
@@ -216,7 +216,7 @@
             "status": "RESOLVED",
             "type": "MEMORY",
             "updatedAt": "2026-11-29T10:00:30.104Z",
-            "userId": null
+            "userId": "WxNKTd7mme18ZOxFeUhfkffPR3uK1yzU"
           },
           {
             "acknowledgeComment": "Hono侧确认处理,请检查CPU负载",
@@ -242,7 +242,7 @@
             "status": "RESOLVED",
             "type": "CPU",
             "updatedAt": "2026-11-29T10:00:28.632Z",
-            "userId": null
+            "userId": "WxNKTd7mme18ZOxFeUhfkffPR3uK1yzU"
           },
           {
             "acknowledgeComment": "批量确认,稍后统一处理这些告警项",
@@ -268,7 +268,7 @@
             "status": "RESOLVED",
             "type": "MEMORY",
             "updatedAt": "2026-11-29T09:52:21.952Z",
-            "userId": null
+            "userId": "WxNKTd7mme18ZOxFeUhfkffPR3uK1yzU"
           },
           {
             "acknowledgeComment": "批量确认,稍后统一处理这些告警项",
@@ -294,7 +294,7 @@
             "status": "RESOLVED",
             "type": "MEMORY",
             "updatedAt": "2026-11-29T09:52:21.952Z",
-            "userId": null
+            "userId": "WxNKTd7mme18ZOxFeUhfkffPR3uK1yzU"
           }
         ],
         "limit": 5,
@@ -357,7 +357,7 @@
             "status": "RESOLVED",
             "type": "MEMORY",
             "updatedAt": "2026-11-29T10:00:30.104Z",
-            "userId": null
+            "userId": "WxNKTd7mme18ZOxFeUhfkffPR3uK1yzU"
           },
           {
             "acknowledgeComment": "Hono侧批量确认,稍后统一处理告警项",
@@ -383,7 +383,7 @@
             "status": "RESOLVED",
             "type": "MEMORY",
             "updatedAt": "2026-11-29T10:00:30.104Z",
-            "userId": null
+            "userId": "WxNKTd7mme18ZOxFeUhfkffPR3uK1yzU"
           },
           {
             "acknowledgeComment": "Hono侧确认处理,请检查CPU负载",
@@ -409,7 +409,7 @@
             "status": "RESOLVED",
             "type": "CPU",
             "updatedAt": "2026-11-29T10:00:28.632Z",
-            "userId": null
+            "userId": "WxNKTd7mme18ZOxFeUhfkffPR3uK1yzU"
           },
           {
             "acknowledgeComment": "批量确认,稍后统一处理这些告警项",
@@ -435,7 +435,7 @@
             "status": "RESOLVED",
             "type": "MEMORY",
             "updatedAt": "2026-11-29T09:52:21.952Z",
-            "userId": null
+            "userId": "WxNKTd7mme18ZOxFeUhfkffPR3uK1yzU"
           },
           {
             "acknowledgeComment": "批量确认,稍后统一处理这些告警项",
@@ -461,7 +461,7 @@
             "status": "RESOLVED",
             "type": "MEMORY",
             "updatedAt": "2026-11-29T09:52:21.952Z",
-            "userId": null
+            "userId": "WxNKTd7mme18ZOxFeUhfkffPR3uK1yzU"
           }
         ],
         "nextCursor": "cmx1nu3zs00033zujzyht0cs2",
@@ -521,7 +521,7 @@
             "status": "RESOLVED",
             "type": "MEMORY",
             "updatedAt": "2026-11-29T10:00:30.104Z",
-            "userId": null
+            "userId": "WxNKTd7mme18ZOxFeUhfkffPR3uK1yzU"
           },
           {
             "acknowledgeComment": "Hono侧批量确认,稍后统一处理告警项",
@@ -547,7 +547,7 @@
             "status": "RESOLVED",
             "type": "MEMORY",
             "updatedAt": "2026-11-29T10:00:30.104Z",
-            "userId": null
+            "userId": "WxNKTd7mme18ZOxFeUhfkffPR3uK1yzU"
           },
           {
             "acknowledgeComment": "Hono侧确认处理,请检查CPU负载",
@@ -573,7 +573,7 @@
             "status": "RESOLVED",
             "type": "CPU",
             "updatedAt": "2026-11-29T10:00:28.632Z",
-            "userId": null
+            "userId": "WxNKTd7mme18ZOxFeUhfkffPR3uK1yzU"
           },
           {
             "acknowledgeComment": "批量确认,稍后统一处理这些告警项",
@@ -599,7 +599,7 @@
             "status": "RESOLVED",
             "type": "MEMORY",
             "updatedAt": "2026-11-29T09:52:21.952Z",
-            "userId": null
+            "userId": "WxNKTd7mme18ZOxFeUhfkffPR3uK1yzU"
           },
           {
             "acknowledgeComment": "批量确认,稍后统一处理这些告警项",
@@ -625,7 +625,7 @@
             "status": "RESOLVED",
             "type": "MEMORY",
             "updatedAt": "2026-11-29T09:52:21.952Z",
-            "userId": null
+            "userId": "WxNKTd7mme18ZOxFeUhfkffPR3uK1yzU"
           }
         ],
         "limit": 5,
@@ -878,13 +878,10 @@
     "status": 200,
     "body": {
       "data": {
-        "createdAt": "string",
         "email": "string",
         "id": "string",
-        "isActive": "boolean",
         "name": "string",
-        "role": "string",
-        "updatedAt": "string"
+        "role": "string"
       },
       "message": "string",
       "path": "string",
@@ -923,13 +920,21 @@
     }
   },
   "auth-refresh-invalid": {
-    "status": 422,
+    "status": 200,
     "body": {
-      "error": {
-        "code": "VALIDATION_FAILED",
-        "message": "缺少刷新令牌"
+      "data": {
+        "expiresIn": 604799,
+        "user": {
+          "email": "user@example.com",
+          "id": "BFvqHKbqdDKJ6vaaFqD9tQzs64kL2AeR",
+          "name": "user",
+          "role": "USER"
+        }
       },
-      "success": false
+      "message": "Success",
+      "path": "/api/v1/auth/refresh",
+      "statusCode": 200,
+      "success": true
     }
   },
   "auth-forgot-password-invalid": {
@@ -971,91 +976,91 @@
     }
   },
   "devices-create-invalid": {
-    "status": 400,
+    "status": 401,
     "body": {
       "error": {
-        "code": "BAD_REQUEST",
-        "message": "name: 设备名称长度应在 2-100 之间, 设备名称必须是字符串, ipAddress: IP 地址格式不正确"
+        "code": "UNAUTHORIZED",
+        "message": "Authentication required"
       },
       "success": false
     }
   },
   "devices-update-invalid": {
-    "status": 400,
+    "status": 401,
     "body": {
       "error": {
-        "code": "VALIDATION_FAILED",
-        "message": "设备标识格式不正确"
+        "code": "UNAUTHORIZED",
+        "message": "Authentication required"
       },
       "success": false
     }
   },
   "devices-delete-missing": {
-    "status": 400,
+    "status": 401,
     "body": {
       "error": {
-        "code": "VALIDATION_FAILED",
-        "message": "设备标识格式不正确"
+        "code": "UNAUTHORIZED",
+        "message": "Authentication required"
       },
       "success": false
     }
   },
   "metrics-create-invalid": {
-    "status": 400,
+    "status": 401,
     "body": {
       "error": {
-        "code": "BAD_REQUEST",
-        "message": "deviceId: 设备ID必须是字符串, cpu: CPU使用率必须是数字, memory: 内存使用率必须是数字, disk: 磁盘使用率必须是数字"
+        "code": "UNAUTHORIZED",
+        "message": "Authentication required"
       },
       "success": false
     }
   },
   "alerts-create-invalid": {
-    "status": 400,
+    "status": 401,
     "body": {
       "error": {
-        "code": "BAD_REQUEST",
-        "message": "deviceId: 设备ID必须是字符串, message: 告警消息必须是字符串, severity: 告警严重程度必须是 INFO, WARNING, ERROR, CRITICAL 之一"
+        "code": "UNAUTHORIZED",
+        "message": "Authentication required"
       },
       "success": false
     }
   },
   "alerts-acknowledge-invalid": {
-    "status": 400,
+    "status": 401,
     "body": {
       "error": {
-        "code": "BAD_REQUEST",
-        "message": "alertId: alertId should not be empty, alertId must be a string, comment: 处理意见长度必须在10-500字符之间, comment must be a string"
+        "code": "UNAUTHORIZED",
+        "message": "Authentication required"
       },
       "success": false
     }
   },
   "alerts-acknowledge-bulk-invalid": {
-    "status": 400,
+    "status": 401,
     "body": {
       "error": {
-        "code": "BAD_REQUEST",
-        "message": "alertIds: each value in alertIds must be a string, alertIds must be an array, comment: 处理意见长度必须在10-500字符之间, comment must be a string"
+        "code": "UNAUTHORIZED",
+        "message": "Authentication required"
       },
       "success": false
     }
   },
   "alerts-resolve-invalid": {
-    "status": 400,
+    "status": 401,
     "body": {
       "error": {
-        "code": "BAD_REQUEST",
-        "message": "alertId: alertId should not be empty, alertId must be a string, solutionType: solutionType must be one of the following values: , solutionType should not be empty, solutionType must be a string, comment: 解决说明长度必须在20-1000字符之间, comment must be a string"
+        "code": "UNAUTHORIZED",
+        "message": "Authentication required"
       },
       "success": false
     }
   },
   "alerts-resolve-bulk-invalid": {
-    "status": 400,
+    "status": 401,
     "body": {
       "error": {
-        "code": "BAD_REQUEST",
-        "message": "alertIds: each value in alertIds must be a string, alertIds must be an array, solutionType: solutionType must be one of the following values: , solutionType should not be empty, solutionType must be a string, comment: 解决说明长度必须在20-1000字符之间, comment must be a string"
+        "code": "UNAUTHORIZED",
+        "message": "Authentication required"
       },
       "success": false
     }

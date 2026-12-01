@@ -23,10 +23,7 @@ const SCRYPT_KEY_LENGTH = 64;
 const SCRYPT_SALT_BYTES = 16;
 const BCRYPT_HASH_PREFIX = "$2";
 const SCRYPT_HASH_PREFIX = "scrypt$";
-const DEV_FALLBACK_USER_ID = "cmfqn1ylt00003zqng31cyqtj";
-const DEV_FALLBACK_USER_EMAIL = "e2e@freemonitor.dev";
-const DEV_FALLBACK_USER_NAME = "E2E User";
-const DEV_FALLBACK_USER_ROLE = "USER";
+const DEFAULT_USER_ROLE = "USER";
 const DEFAULT_DEV_SECRET = "dev-secret-freemonitor-step4-not-for-production-1234567890";
 const AUTH_BASE_URL = process.env.BETTER_AUTH_URL || "http://localhost:3002";
 const TRUSTED_ORIGINS = resolveAllowedOrigins(process.env.CORS_ORIGIN);
@@ -47,26 +44,6 @@ export type AuthSessionResult = {
     userAgent: string | null;
     createdAt: Date;
   };
-};
-
-export type AuthDevFallbackUser = {
-  id: string;
-  email: string;
-  name: string;
-  role: string;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export const AUTH_DEV_FALLBACK_USER: AuthDevFallbackUser = {
-  id: DEV_FALLBACK_USER_ID,
-  email: DEV_FALLBACK_USER_EMAIL,
-  name: DEV_FALLBACK_USER_NAME,
-  role: DEV_FALLBACK_USER_ROLE,
-  isActive: true,
-  createdAt: new Date(0).toISOString(),
-  updatedAt: new Date(0).toISOString(),
 };
 
 export function hashPasswordWithScrypt(password: string): string {
@@ -202,7 +179,7 @@ export const auth = betterAuth({
     additionalFields: {
       role: {
         type: "string",
-        defaultValue: DEV_FALLBACK_USER_ROLE,
+        defaultValue: DEFAULT_USER_ROLE,
         input: false,
       },
     },

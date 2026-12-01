@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { BusinessError } from "../lib/errors";
+import { requireSessionUser } from "../auth/require-session-user";
 
 const DEVICE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -40,7 +41,6 @@ import {
   resolveAlert,
 } from "../services/alert-write";
 
-const DEV_USER_ID = "cmfqn1ylt00003zqng31cyqtj";
 const DEVICE_METRIC_ID_MISMATCH_MESSAGE = "设备ID不匹配";
 const DEVICE_ALERT_ID_MISMATCH_MESSAGE = "设备ID不匹配";
 const ALERT_RECENT_MAX_LIMIT = 50;
@@ -74,13 +74,24 @@ function toSuccessResponse(
   };
 }
 
-export const deviceRoutes = new Hono()
+const requireDeviceUser = async (
+  context: { req: { header: (name: string) => string | undefined }; set: (key: "userId", value: string) => void },
+  next: () => Promise<void>
+): Promise<void> => {
+  const user = await requireSessionUser(context.req.header("cookie"));
+  context.set("userId", user.id);
+  await next();
+};
+
+export const deviceRoutes = new Hono<{ Variables: { userId: string } }>()
+  .use("/devices", requireDeviceUser)
+  .use("/devices/*", requireDeviceUser)
   .get("/devices", async (context) => {
     const parsedQuery = deviceListQuerySchema.safeParse(context.req.query());
     if (!parsedQuery.success) {
       throw new BusinessError("VALIDATION_ERROR", parseQueryListMessage(parsedQuery.error.issues), 400);
     }
-    const data = await listDevices(DEV_USER_ID, parsedQuery.data);
+    const data = await listDevices(context.get("userId"), parsedQuery.data);
     return context.json(toSuccessResponse(context, data));
   })
   .get("/devices/cursor", async (context) => {
@@ -88,17 +99,17 @@ export const deviceRoutes = new Hono()
     if (!parsedQuery.success) {
       throw new BusinessError("BAD_REQUEST", parseQueryListMessage(parsedQuery.error.issues), 400);
     }
-    const data = await listDevicesByCursor(DEV_USER_ID, parsedQuery.data);
+    const data = await listDevicesByCursor(context.get("userId"), parsedQuery.data);
     return context.json(toSuccessResponse(context, data));
   })
   .get("/devices/:id", async (context) => {
-    const data = await getDeviceDetail(DEV_USER_ID, context.req.param("id"));
+    const data = await getDeviceDetail(context.get("userId"), context.req.param("id"));
     return context.json(toSuccessResponse(context, data));
   })
   .post("/devices", async (context) => {
     const payload = await context.req.json().catch(() => ({}));
     const body = parseCreateDeviceBody(payload);
-    const data = await createDevice(DEV_USER_ID, body);
+    const data = await createDevice(context.get("userId"), body);
     return context.json(toSuccessResponse(context, data, 201), 201);
   })
   .patch("/devices/:id", async (context) => {
@@ -106,21 +117,21 @@ export const deviceRoutes = new Hono()
       .json<Record<string, unknown>>()
       .catch(() => ({}) as Record<string, unknown>);
     const body = parseUpdateDeviceBody(payload);
-    const data = await updateDevice(DEV_USER_ID, requireDeviceId(context), body);
+    const data = await updateDevice(context.get("userId"), requireDeviceId(context), body);
     return context.json(toSuccessResponse(context, data));
   })
   .delete("/devices/:id", async (context) => {
-    const data = await softDeleteDevice(DEV_USER_ID, requireDeviceId(context));
+    const data = await softDeleteDevice(context.get("userId"), requireDeviceId(context));
     return context.json(toSuccessResponse(context, data));
   })
   .get("/devices/metrics/list", async (context) => {
     const query = parseMetricListQuery(context.req.query());
-    const data = await listMetrics(DEV_USER_ID, query);
+    const data = await listMetrics(context.get("userId"), query);
     return context.json(toSuccessResponse(context, data));
   })
   .get("/devices/metrics/cursor", async (context) => {
     const query = parseMetricCursorQuery(context.req.query());
-    const data = await listMetricsByCursor(DEV_USER_ID, query);
+    const data = await listMetricsByCursor(context.get("userId"), query);
     return context.json(toSuccessResponse(context, data));
   })
   .post("/devices/:id/metrics", async (context) => {
@@ -130,17 +141,17 @@ export const deviceRoutes = new Hono()
     if (!hasMatchingDeviceId) {
       throw new BusinessError("BAD_REQUEST", DEVICE_METRIC_ID_MISMATCH_MESSAGE, 400);
     }
-    const data = await createMetric(DEV_USER_ID, body);
+    const data = await createMetric(context.get("userId"), body);
     return context.json(toSuccessResponse(context, data, 201), 201);
   })
   .get("/devices/alerts/list", async (context) => {
     const query = parseAlertListQuery(context.req.query(), context.req.queries("severity"));
-    const data = await listAlerts(DEV_USER_ID, query);
+    const data = await listAlerts(context.get("userId"), query);
     return context.json(toSuccessResponse(context, data));
   })
   .get("/devices/alerts/cursor", async (context) => {
     const query = parseAlertCursorQuery(context.req.query());
-    const data = await listAlertsByCursor(DEV_USER_ID, query);
+    const data = await listAlertsByCursor(context.get("userId"), query);
     return context.json(toSuccessResponse(context, data));
   })
   .get("/devices/alerts/recent", async (context) => {
@@ -150,7 +161,7 @@ export const deviceRoutes = new Hono()
     const recentLimit = hasValidRecentLimit
       ? Math.min(recentLimitValue, ALERT_RECENT_MAX_LIMIT)
       : ALERT_RECENT_DEFAULT_LIMIT;
-    const data = await listAlerts(DEV_USER_ID, {
+    const data = await listAlerts(context.get("userId"), {
       page: 1,
       limit: recentLimit,
       sortBy: "createdAt",
@@ -161,13 +172,13 @@ export const deviceRoutes = new Hono()
   .post("/devices/alerts/acknowledge/bulk", async (context) => {
     const payload = await context.req.json().catch(() => ({}));
     const body = parseBulkAcknowledgeAlertBody(payload);
-    const data = await bulkAcknowledgeAlerts(DEV_USER_ID, body);
+    const data = await bulkAcknowledgeAlerts(context.get("userId"), body);
     return context.json(toSuccessResponse(context, data, 201), 201);
   })
   .post("/devices/alerts/resolve/bulk", async (context) => {
     const payload = await context.req.json().catch(() => ({}));
     const body = parseBulkResolveAlertBody(payload);
-    const data = await bulkResolveAlerts(DEV_USER_ID, body);
+    const data = await bulkResolveAlerts(context.get("userId"), body);
     return context.json(toSuccessResponse(context, data, 201), 201);
   })
   .post("/devices/alerts/:alertId/acknowledge", async (context) => {
@@ -175,7 +186,7 @@ export const deviceRoutes = new Hono()
       .json<Record<string, unknown>>()
       .catch(() => ({}) as Record<string, unknown>);
     const body = parseAcknowledgeAlertBody(payload);
-    const data = await acknowledgeAlert(DEV_USER_ID, context.req.param("alertId"), body);
+    const data = await acknowledgeAlert(context.get("userId"), context.req.param("alertId"), body);
     return context.json(toSuccessResponse(context, data, 201), 201);
   })
   .post("/devices/alerts/:alertId/resolve", async (context) => {
@@ -183,7 +194,7 @@ export const deviceRoutes = new Hono()
       .json<Record<string, unknown>>()
       .catch(() => ({}) as Record<string, unknown>);
     const body = parseResolveAlertBody(payload);
-    const data = await resolveAlert(DEV_USER_ID, context.req.param("alertId"), body);
+    const data = await resolveAlert(context.get("userId"), context.req.param("alertId"), body);
     return context.json(toSuccessResponse(context, data, 201), 201);
   })
   .post("/devices/:id/alerts", async (context) => {
@@ -193,6 +204,6 @@ export const deviceRoutes = new Hono()
     if (!hasMatchingDeviceId) {
       throw new BusinessError("BAD_REQUEST", DEVICE_ALERT_ID_MISMATCH_MESSAGE, 400);
     }
-    const data = await createAlert(DEV_USER_ID, body);
+    const data = await createAlert(context.get("userId"), body);
     return context.json(toSuccessResponse(context, data, 201), 201);
   });
