@@ -40,20 +40,21 @@
 本节适用于新增和修改的内容。存量的违规内容不要求一次清理，但被触碰的文件必须当次清理干净。
 
 ### E1 禁止在代码中添加注释
-- 适用范围：`apps/api/**`。`apps/backend/**` 与 `apps/frontend/**` 为存量代码，不适用本条的清理要求。迁移完成后本条的适用范围扩到全仓。
+- 适用范围：全仓。存量豁免与触碰清理要求见本节引言。
 - 禁止 `//`、`/* */`、`/** */`、行尾注释，以及 `TODO`、`FIXME`、`NOTE` 标记。
 - 只允许三类例外：
   1. 工具指令：`eslint-disable*`、`@ts-expect-error`、`@ts-ignore`、`prettier-ignore`、`@ts-nocheck`。
   2. 构建必需指令：`/// <reference ... />`、`#!` shebang。
-  3. 自动生成文件：Prisma 生成物、lock 文件、`migration.sql`。
+  3. 自动生成文件：Drizzle 迁移产物、lock 文件、`migration.sql`。
 - 意图只能通过四处表达：命名、类型、测试用例名、`docs/` 文档。
 - 校验命令（仓库根目录执行），输出必须为空：
   ```bash
   git grep -nE '^\s*(//|/\*|\*)|[;{)]\s*//' -- 'apps/api/**/*.ts' 'apps/api/**/*.tsx' 2>/dev/null | grep -vE 'eslint-disable|@ts-expect-error|@ts-ignore|prettier-ignore|@ts-nocheck|<reference'
   ```
+- 该校验只覆盖 `apps/api`。`apps/frontend` 存量违规不纳入该命令。前端违规按「被触碰的文件必须当次清理干净」处理。
 
 ### E2 命名必须表明用途
-- 适用范围：`apps/api/**`。`apps/backend/**` 与 `apps/frontend/**` 为存量代码，不适用本条的行数与命名清理要求。迁移完成后本条的适用范围扩到全仓。
+- 适用范围：全仓。存量豁免与触碰清理要求见本节引言。
 - 读者只看名称就能知道用途。禁止用注释补充语义。
 - 变量和函数用 camelCase，长度 3–30 字符。函数名以动词开头，例如 `createAlert`、`isTokenExpired`、`toDeviceResponse`。
 - 布尔值加 `is`、`has`、`can`、`should`、`needs` 前缀。
@@ -69,6 +70,7 @@
   find . \( -name node_modules -o -name .next -o -name dist -o -name .turbo \) -prune -o -type f \( -name '*.bak' -o -name '*.old' -o -name '*.tmp' \) -print
   git ls-files 'apps/api/**/*.ts' 'apps/api/**/*.tsx' | xargs -r wc -l | awk '$1 > 400 && $2 != "total"'
   ```
+- 行数校验只覆盖 `apps/api`。`apps/frontend` 存量超标文件不纳入该命令。前端超标文件按「被触碰的文件必须当次清理干净」处理。
 
 ### E3 指令与回复使用 ASD-STE100
 适用范围：Agent 指令文件、`docs/`、commit message、PR 描述、代码审查意见、AI 回复。
