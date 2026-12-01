@@ -38,6 +38,8 @@ RUN addgroup -g 1001 -S nodejs && \
     adduser -S nextjs -u 1001 && \
     chown -R nextjs:nodejs /app
 
+WORKDIR /app/apps/api
+
 USER nextjs
 
 EXPOSE 3002
@@ -45,4 +47,4 @@ EXPOSE 3002
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
   CMD node -e "try { require('http').get('http://localhost:3002/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1); }).on('error', () => process.exit(1)); } catch (e) { process.exit(1); }"
 
-CMD ["node", "--import", "tsx", "--env-file=.env", "src/index.ts"]
+CMD ["node", "--import", "tsx", "src/index.ts"]
