@@ -18,7 +18,7 @@
 2. `auth/` 是唯一横切层。`services` 不许 import 它。（§0.1）
 3. `routes` 不碰 db，不写业务判断。（§1.1）
 4. `services` 不 import Hono，不返回 `Response`。（§1.2）
-5. 禁止循环依赖，禁止 `forwardRef`。（§2）
+5. 禁止循环依赖，由 `pnpm arch` 的 dep-cruiser 规则检查。（§2）
 6. 不引入 DI 容器，不用 Symbol 令牌。（§3）
 7. 每个外部库最多一个导入文件。（§3.3）
 8. 格式校验在入口，业务规则在 service，完整性靠约束。（§4）
@@ -228,7 +228,6 @@ Service 必须能够被 HTTP、WebSocket、定时任务等不同入口复用。
 
 特别禁止使用以下方式掩盖循环依赖：
 
-- NestJS `forwardRef`。
 - 双向 import。
 - 全局注册表。
 - 通过动态 import 绕过依赖关系。

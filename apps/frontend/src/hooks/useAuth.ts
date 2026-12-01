@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from 'react';
 import { useAuthContext } from '../contexts/AuthContext';
-import { getAccessToken, refreshTokens, logout as authLogout } from '../lib/auth';
+import { refreshTokens, logout as authLogout } from '../lib/auth';
 
 export function useAuth() {
   const authContext = useAuthContext();
@@ -30,7 +30,6 @@ export function useAuth() {
   return {
     ...authState,
     refreshToken,
-    getAccessToken,
     logout: handleLogout,
   };
 }

@@ -1,7 +1,6 @@
 import { rpc, unwrap } from './rpc';
 import { UserResponseDto } from '@freemonitor/types';
 import { standardizeError } from './error-handler';
-export { getAccessToken } from './cookies';
 
 export type User = UserResponseDto;
 

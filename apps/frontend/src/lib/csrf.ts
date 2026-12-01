@@ -1,8 +1,15 @@
-import { getCsrfToken as getCsrfCookie, clearCsrfToken as clearCsrfCookie } from './cookies';
+import Cookies from 'js-cookie';
 import { caches } from './cache';
+
+const CSRF_COOKIE_NAME = 'XSRF-TOKEN';
 
 let isRefreshingToken = false;
 let refreshPromise: Promise<string> | null = null;
+
+function readCsrfCookie(): string | null {
+  if (typeof window === 'undefined') return null;
+  return Cookies.get(CSRF_COOKIE_NAME) || null;
+}
 
 export function getCsrfToken(): string | null {
   if (typeof window === 'undefined') return null;
@@ -10,7 +17,7 @@ export function getCsrfToken(): string | null {
   const cachedToken = caches.csrf.get<string>('current_token');
   if (cachedToken) return cachedToken;
 
-  const cookieToken = getCsrfCookie();
+  const cookieToken = readCsrfCookie();
   if (cookieToken && isTokenFormatValid(cookieToken)) {
     caches.csrf.set('current_token', cookieToken);
     return cookieToken;
@@ -67,7 +74,8 @@ async function performTokenRefresh(): Promise<string> {
 
 export function clearCsrfToken(): void {
   caches.csrf.delete('current_token');
-  clearCsrfCookie();
+  if (typeof window === 'undefined') return;
+  Cookies.remove(CSRF_COOKIE_NAME);
 }
 
 function isTokenFormatValid(token: string): boolean {
