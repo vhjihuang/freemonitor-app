@@ -1,12 +1,12 @@
-# 项目配置：NEST-NEXT-STACK v4
+# 项目配置：HONO-NEXT-STACK v4
 
 ## 技术栈
-- **后端**：NestJS、Prisma、TypeScript。
+- **后端**：Hono、Drizzle ORM、better-auth、TypeScript。
 - **前端**：Next.js 14、React Query、TypeScript。
 - **工具**：Docker、PNPM Workspaces。
 
 ## 架构硬约束（必须遵守）
-1. **分层**：Controller → Service → Repository。
+1. **分层**：Route → Service → Repository。
 2. **API 路径**：统一加 `/api/v1/` 前缀。`/api/` 由全局路由设置。
 3. **分页**：只能使用游标分页，写法为 `take: limit + 1` 加 `cursor`。
 4. **错误响应**：格式为 `{ success: false, error: { code, message, traceId } }`。
@@ -15,13 +15,13 @@
 
 ## 安全与合规
 1. **认证**：会话凭据只存 `httpOnly` Cookie，禁用 `localStorage`。
-2. **测试**：新增或修改 API 时，必须同步更新契约测试（Pact）。
+2. **测试**：新增或修改 API 时，必须同步更新契约基线（`scripts/contract/baseline.json`）。
 3. **限流**：登录、注册等关键认证端点必须限流。
 
 ## 关键路径参考
-- **服务层**：`src/modules/[模块名]/services/`
-- **工具目录**：`src/lib/utils/`
-- **数据模型**：`prisma/schema.prisma`
+- **服务层**：`apps/api/src/services/`
+- **工具目录**：`apps/api/src/lib/`
+- **数据模型**：`apps/api/src/db/schema.ts`
 
 ## 禁用与替代
 - **禁用**：`OFFSET` 分页、用 `localStorage` 存 Token、`bcrypt`。
