@@ -7,11 +7,18 @@ const mockSocket = {
   disconnect: jest.fn(),
   connect: jest.fn(),
   on: jest.fn(),
+  off: jest.fn(),
+  removeAllListeners: jest.fn(),
   emit: jest.fn(),
 };
 
 jest.mock('socket.io-client', () => ({
   io: jest.fn(() => mockSocket),
+}));
+
+jest.mock('./auth', () => ({
+  isAuthenticated: jest.fn(() => true),
+  refreshTokens: jest.fn(async () => ({ success: true })),
 }));
 
 describe('WebSocketClient', () => {
@@ -28,6 +35,7 @@ describe('WebSocketClient', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    sessionStorage.setItem('user', JSON.stringify({ id: 'test-user', email: 'test@example.com' }));
     client = new WebSocketClient(mockConfig);
     mockSocket.connected = false;
   });
@@ -53,65 +61,71 @@ describe('WebSocketClient', () => {
   });
 
   describe('重连逻辑', () => {
-    it('网络错误时应触发重连', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('网络错误时应触发重连', async () => {
       client.connect();
-      
-      // 模拟连接错误
+
       const errorHandler = mockSocket.on.mock.calls.find(call => call[0] === 'connect_error')[1];
       errorHandler(new Error('Connection failed'));
-      
+      await jest.advanceTimersByTimeAsync(1000);
+
       expect(mockConfig.onError).toHaveBeenCalled();
       expect(mockSocket.connect).toHaveBeenCalled();
     });
 
-    it('手动断开时不应重连', () => {
+    it('手动断开时不应重连', async () => {
       client.connect();
       client.disconnect();
-      
-      // 模拟连接错误
+
       const errorHandler = mockSocket.on.mock.calls.find(call => call[0] === 'connect_error')[1];
       errorHandler(new Error('Connection failed'));
-      
+      await jest.advanceTimersByTimeAsync(60000);
+
       expect(mockSocket.connect).not.toHaveBeenCalled();
     });
 
-    it('服务器主动断开时不应重连', () => {
+    it('服务器主动断开时不应重连', async () => {
       client.connect();
-      
-      // 模拟服务器主动断开
+
       const disconnectHandler = mockSocket.on.mock.calls.find(call => call[0] === 'disconnect')[1];
       disconnectHandler('io server disconnect');
-      
+      await jest.advanceTimersByTimeAsync(60000);
+
       expect(mockSocket.connect).not.toHaveBeenCalled();
     });
 
-    it('应实现指数退避重连策略', () => {
+    it('应实现指数退避重连策略', async () => {
       client.connect();
-      
-      // 模拟多次连接错误
+
       const errorHandler = mockSocket.on.mock.calls.find(call => call[0] === 'connect_error')[1];
-      
-      // 第一次重连
+
       errorHandler(new Error('Connection failed'));
+      await jest.advanceTimersByTimeAsync(1000);
       expect(mockSocket.connect).toHaveBeenCalledTimes(1);
-      
-      // 第二次重连（间隔应更长）
+
       errorHandler(new Error('Connection failed'));
+      await jest.advanceTimersByTimeAsync(2000);
       expect(mockSocket.connect).toHaveBeenCalledTimes(2);
     });
 
-    it('达到最大重连次数后应停止重连', () => {
+    it('达到最大重连次数后应停止重连', async () => {
       client.connect();
-      
+
       const errorHandler = mockSocket.on.mock.calls.find(call => call[0] === 'connect_error')[1];
-      
-      // 模拟超过最大重连次数的错误
+
       for (let i = 0; i < 10; i++) {
         errorHandler(new Error('Connection failed'));
+        await jest.advanceTimersByTimeAsync(60000);
       }
-      
-      // 应该只重连最大重连次数
-      expect(mockSocket.connect).toHaveBeenCalledTimes(5); // maxReconnectAttempts = 5
+
+      expect(mockSocket.connect).toHaveBeenCalledTimes(5);
     });
   });
 
