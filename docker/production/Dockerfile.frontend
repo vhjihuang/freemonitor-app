@@ -11,14 +11,19 @@ RUN corepack enable
 # 复制根目录的配置文件
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 COPY apps/frontend/package.json ./apps/frontend/
+COPY apps/api/package.json ./apps/api/
 COPY packages/types/package.json ./packages/types/
 
-# 安装所有依赖（包括 dev）
-RUN pnpm install --frozen-lockfile
+# 安装所有依赖（包括 dev），跳过 postinstall（此时源码尚未拷入）
+RUN pnpm install --frozen-lockfile --ignore-scripts
 
 # 复制源码
 COPY apps/frontend ./apps/frontend
+COPY apps/api ./apps/api
 COPY packages/types ./packages/types
+
+# 构建共享类型（前端 tsconfig 映射到 dist）
+RUN pnpm --filter @freemonitor/types build
 
 # 构建前端（静态导出）
 ENV RENDER_STATIC=true
@@ -42,7 +47,7 @@ EXPOSE 3000
 
 # 健康检查
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/health || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/health || exit 1
 
 # 启动 nginx
 CMD ["nginx", "-g", "daemon off;"]

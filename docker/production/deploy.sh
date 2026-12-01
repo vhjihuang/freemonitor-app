@@ -68,7 +68,7 @@ done
 # 等待前端服务健康检查通过
 echo "🔍 等待前端服务健康检查..."
 for i in {1..30}; do
-    if docker-compose -f docker-compose.prod.yml exec frontend wget --no-verbose --tries=1 --spider http://localhost:3000/health &> /dev/null; then
+    if docker-compose -f docker-compose.prod.yml exec frontend wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/health &> /dev/null; then
         echo "✅ 前端服务健康检查通过"
         break
     fi
