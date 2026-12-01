@@ -47,11 +47,11 @@
   2. 构建必需指令：`/// <reference ... />`、`#!` shebang。
   3. 自动生成文件：Drizzle 迁移产物、lock 文件、`migration.sql`。
 - 意图只能通过四处表达：命名、类型、测试用例名、`docs/` 文档。
-- 校验命令（仓库根目录执行），输出必须为空：
+- 校验命令（仓库根目录执行），退出码必须为 0：
   ```bash
-  git grep -nE '^\s*(//|/\*|\*)|[;{)]\s*//' -- 'apps/api/**/*.ts' 'apps/api/**/*.tsx' 2>/dev/null | grep -vE 'eslint-disable|@ts-expect-error|@ts-ignore|prettier-ignore|@ts-nocheck|<reference'
+  pnpm check:comments
   ```
-- 该校验只覆盖 `apps/api`。`apps/frontend` 存量违规不纳入该命令。前端违规按「被触碰的文件必须当次清理干净」处理。
+- 该校验覆盖全部被 git 跟踪的 `.ts`、`.tsx`、`.js`、`.mjs`、`.cjs`。脚本路径 `scripts/check-comments.mjs`。
 
 ### E2 命名必须表明用途
 - 适用范围：全仓。存量豁免与触碰清理要求见本节引言。

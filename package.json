@@ -12,7 +12,8 @@
     "arch:update": "depcruise --config .dependency-cruiser.cjs --output baseline apps/api/src > .dependency-cruiser-known-violations.json",
     "clean": "rimraf node_modules pnpm-lock.yaml && pnpm -r exec -- rimraf node_modules || true",
     "test:auth": "cd apps/api && pnpm test:auth",
-    "test:ws": "cd apps/frontend && pnpm test:ws"
+    "test:ws": "cd apps/frontend && pnpm test:ws",
+    "check:comments": "node scripts/check-comments.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
