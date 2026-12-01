@@ -11,6 +11,7 @@ export default [
       '**/node_modules/**',
       '**/coverage/**',
       '**/.next/**',
+      '**/out/**',
       '**/*.config.*',
       '!**/.eslintrc*',
       'scripts/**',
@@ -96,6 +97,24 @@ export default [
       ecmaVersion: 2022,
       sourceType: 'commonjs',
       globals: globals.node,
+    },
+    rules: {
+      'no-console': 'off',
+      'no-debugger': 'off',
+      'prefer-const': 'error',
+      'no-var': 'error',
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
+  },
+  {
+    files: ['**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: {
+        ...globals.node,
+        fetch: 'readonly',
+      },
     },
     rules: {
       'no-console': 'off',
