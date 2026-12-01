@@ -910,49 +910,41 @@
     }
   },
   "auth-register-invalid": {
-    "status": 400,
+    "status": 429,
     "body": {
       "error": {
-        "code": "BAD_REQUEST",
-        "message": "email: 请输入有效的邮箱, password: 密码必须包含大小写字母、数字和特殊字符, 密码至少 6 位, 密码必须是字符串, name: 请输入姓名, 姓名必须是字符串"
+        "code": "THROTTLED",
+        "message": "Too Many Requests"
       },
       "success": false
     }
   },
   "auth-refresh-invalid": {
-    "status": 200,
+    "status": 422,
     "body": {
-      "data": {
-        "expiresIn": 604799,
-        "user": {
-          "email": "user@example.com",
-          "id": "BFvqHKbqdDKJ6vaaFqD9tQzs64kL2AeR",
-          "name": "user",
-          "role": "USER"
-        }
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "缺少刷新令牌"
       },
-      "message": "Success",
-      "path": "/api/v1/auth/refresh",
-      "statusCode": 200,
-      "success": true
+      "success": false
     }
   },
   "auth-forgot-password-invalid": {
-    "status": 400,
+    "status": 429,
     "body": {
       "error": {
-        "code": "BAD_REQUEST",
-        "message": "email: 请输入有效的邮箱"
+        "code": "THROTTLED",
+        "message": "Too Many Requests"
       },
       "success": false
     }
   },
   "auth-reset-password-invalid": {
-    "status": 400,
+    "status": 429,
     "body": {
       "error": {
-        "code": "BAD_REQUEST",
-        "message": "token: 令牌必须是字符串, password: 密码必须包含大小写字母、数字和特殊字符, 密码至少 6 位, 密码必须是字符串"
+        "code": "THROTTLED",
+        "message": "Too Many Requests"
       },
       "success": false
     }

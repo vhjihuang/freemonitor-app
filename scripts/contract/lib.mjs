@@ -91,7 +91,7 @@ export async function request(baseUrl, endpoint, ctx) {
   if (endpoint.body !== undefined) {
     headers["content-type"] = "application/json"
   }
-  if (SESSION.cookie) {
+  if (SESSION.cookie && !endpoint.anonymous) {
     headers.cookie = SESSION.cookie
   }
   const response = await fetch(baseUrl + path, {
