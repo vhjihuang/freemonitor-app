@@ -1,22 +1,24 @@
 import type { Socket } from "socket.io";
 import { createLogger } from "../lib/logger";
+import { ensureSocketTraceId } from "./socket-trace";
 
 export type SocketAcknowledge = (response: unknown) => void;
 
 const logger = createLogger("ws");
 
-export function logSocketHandlerError(event: string, error: unknown): void {
+export function logSocketHandlerError(client: Socket, event: string, error: unknown): void {
   logger.warn("socket handler error", {
+    traceId: ensureSocketTraceId(client),
     event,
     message: error instanceof Error ? error.message : String(error),
   });
 }
 
-function runSocketHandler(event: string, handler: () => void): void {
+function runSocketHandler(client: Socket, event: string, handler: () => void): void {
   try {
     handler();
   } catch (error) {
-    logSocketHandlerError(event, error);
+    logSocketHandlerError(client, event, error);
   }
 }
 
@@ -38,7 +40,7 @@ export function onSocketEvent(
   handler: (payload: unknown, acknowledge: SocketAcknowledge | undefined) => void
 ): void {
   client.on(event, (...args: unknown[]) => {
-    runSocketHandler(event, () => {
+    runSocketHandler(client, event, () => {
       handler(extractSocketPayload(args), extractSocketAcknowledge(args));
     });
   });

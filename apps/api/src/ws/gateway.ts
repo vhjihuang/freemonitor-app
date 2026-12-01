@@ -1,4 +1,5 @@
 import type { Server as HttpServer } from "node:http";
+import { randomUUID } from "node:crypto";
 import { Server, type Socket } from "socket.io";
 import { getSessionFromCookieHeader } from "../auth/adapter";
 import { createLogger } from "../lib/logger";
@@ -26,6 +27,7 @@ import {
   onSocketEvent,
   type SocketAcknowledge,
 } from "./socket-events";
+import { ensureSocketTraceId } from "./socket-trace";
 import type { DeviceMetricsBroadcast } from "./system-metrics";
 
 const DEV_SOCKET_USER_ID = "dev-user-id";
@@ -88,6 +90,7 @@ function isAuthenticatedDevelopmentEnvironment(): boolean {
 }
 
 async function authenticateSocket(client: Socket, next: (error?: Error) => void): Promise<void> {
+  const traceId = ensureSocketTraceId(client);
   const session = await getSessionFromCookieHeader(client.handshake.headers.cookie);
   if (session) {
     client.data.user = {
@@ -106,7 +109,7 @@ async function authenticateSocket(client: Socket, next: (error?: Error) => void)
     next();
     return;
   }
-  logger.warn("unauthenticated socket connection rejected", { socketId: client.id });
+  logger.warn("unauthenticated socket connection rejected", { traceId, socketId: client.id });
   next(new Error("Authentication required"));
 }
 
@@ -117,8 +120,9 @@ function handleNewConnection(client: Socket): void {
   });
   const socketUser = resolveSocketUser(client);
   const deviceId = client.data.deviceId as string;
+  const traceId = ensureSocketTraceId(client);
   if (socketUser === null) {
-    logger.warn("socket connection without authenticated user", { socketId: client.id });
+    logger.warn("socket connection without authenticated user", { traceId, socketId: client.id });
     client.disconnect(true);
     return;
   }
@@ -130,7 +134,7 @@ function handleNewConnection(client: Socket): void {
     clientId: client.id,
     timestamp: new Date().toISOString(),
   });
-  logger.info("socket connected", { socketId: client.id, userId: socketUser.id, deviceId });
+  logger.info("socket connected", { traceId, socketId: client.id, userId: socketUser.id, deviceId });
 }
 
 function handleClientDisconnect(client: Socket): void {
@@ -140,7 +144,7 @@ function handleClientDisconnect(client: Socket): void {
   if (socketUser !== null) {
     clearDeviceAccessCacheForUser(socketUser.id);
   }
-  logger.info("socket disconnected", { socketId: client.id });
+  logger.info("socket disconnected", { traceId: ensureSocketTraceId(client), socketId: client.id });
 }
 
 function cleanupInactiveClients(): void {
@@ -218,13 +222,13 @@ function handlePing(client: Socket, acknowledge: SocketAcknowledge | undefined):
 function registerDeviceEvents(client: Socket): void {
   onSocketEvent(client, "device:metrics", (payload) => {
     const data = payload as DeviceMetricsEventData;
-    handleDeviceMetricsEvent(client, data).catch((error) => logSocketHandlerError("device:metrics", error));
+    handleDeviceMetricsEvent(client, data).catch((error) => logSocketHandlerError(client, "device:metrics", error));
   });
   onSocketEvent(client, "alert:trigger", (payload, acknowledge) => {
     const data = payload as AlertTriggerEventData;
     handleAlertTriggerEvent(client, data)
       .then((response) => acknowledgeSocketEvent(acknowledge, response))
-      .catch((error) => logSocketHandlerError("alert:trigger", error));
+      .catch((error) => logSocketHandlerError(client, "alert:trigger", error));
   });
   onSocketEvent(client, "device:subscribe", (payload, acknowledge) => {
     acknowledgeSocketEvent(acknowledge, handleDeviceSubscribe(client, payload));
@@ -269,10 +273,11 @@ export function initializeWebSocketGateway(httpServer: HttpServer): Server {
     pingInterval: PING_INTERVAL_MS,
   });
   socketServer = io;
+  const gatewayTraceId = randomUUID();
   const metricsPublisher: MetricsPublisher = createMetricsPublisher(
     { broadcastDeviceMetrics },
     hasActiveMetricsSubscribers,
-    (message) => logger.info(message)
+    (message) => logger.info(message, { traceId: gatewayTraceId })
   );
   setMetricsPublisher(metricsPublisher);
   io.use(authenticateSocket);
@@ -282,6 +287,6 @@ export function initializeWebSocketGateway(httpServer: HttpServer): Server {
   });
   activityCleanupTimer = setInterval(cleanupInactiveClients, ACTIVITY_CLEANUP_INTERVAL_MS);
   activityCleanupTimer.unref();
-  logger.info("websocket gateway initialized", {});
+  logger.info("websocket gateway initialized", { traceId: gatewayTraceId });
   return io;
 }
