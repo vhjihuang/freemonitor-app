@@ -13,7 +13,8 @@
     "clean": "rimraf node_modules pnpm-lock.yaml && pnpm -r exec -- rimraf node_modules || true",
     "test:auth": "cd apps/api && pnpm test:auth",
     "test:ws": "cd apps/frontend && pnpm test:ws",
-    "check:comments": "node scripts/check-comments.mjs"
+    "check:comments": "node scripts/check-comments.mjs",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
@@ -23,6 +24,7 @@
     "dependency-cruiser": "^18.9.0",
     "eslint": "^9.34.0",
     "globals": "^16.5.0",
+    "husky": "^9.1.7",
     "kill-port": "^2.0.1",
     "rimraf": "^5.0.0",
     "turbo": "^2.5.6",

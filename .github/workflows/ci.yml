@@ -27,7 +27,10 @@ jobs:
           
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-        
+
+      - name: Check comments
+        run: pnpm check:comments
+
       - name: Run linting
         run: pnpm lint
         
