@@ -80,9 +80,17 @@ CONTRACT_EMAIL=user@example.com CONTRACT_PASSWORD='密码' node scripts/contract
 
 ## 部署
 
-后端部署在 Railway，构建与启动见 `railway.json`。前端部署在 Vercel，使用平台默认构建设置，仓库内无部署配置。
+前端部署在 Vercel。后端部署在 Render，蓝图见 [render.yaml](render.yaml)。
 
-`docker/production` 下有 Dockerfile、compose 与 nginx 配置。该目录未接入 CI，未经部署验证。
+蓝图定义 Web 服务与 Postgres 实例。服务用 `docker/production/Dockerfile.backend` 构建，健康检查路径为 `/health`。`DATABASE_URL` 由蓝图从数据库实例注入，`BETTER_AUTH_SECRET` 自动生成。
+
+部署前需在 Render 填两个变量。`BETTER_AUTH_URL` 填后端自身域名，`CORS_ORIGIN` 填 Vercel 前端域名。
+
+前端需在 Vercel 填 `NEXT_PUBLIC_API_URL` 与 `NEXT_PUBLIC_WS_URL`，两者都填后端域名。这两个变量在构建期内联，修改后必须重新部署。
+
+`render.yaml` 的实例为免费档。服务闲置后休眠，首次请求需等待冷启动。数据库免费实例有有效期。
+
+`docker/production` 下另有 compose 与 nginx 配置，未接入 CI。
 
 ## 许可
 
