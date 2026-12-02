@@ -27,6 +27,8 @@ RUN pnpm --filter @freemonitor/types build
 
 # 构建前端（静态导出）
 ENV RENDER_STATIC=true
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 RUN pnpm --filter frontend build
 
 # 生产阶段

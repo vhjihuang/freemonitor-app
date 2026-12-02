@@ -12,12 +12,12 @@ if ! command -v docker &> /dev/null; then
     exit 1
 fi
 
-if ! command -v docker-compose &> /dev/null; then
-    echo "❌ 未找到 docker-compose，请先安装 docker-compose"
+if ! docker compose version &> /dev/null; then
+    echo "❌ 未找到 docker compose，请先安装 Docker 与 compose 插件"
     exit 1
 fi
 
-echo "✅ Docker 和 docker-compose 已安装"
+echo "✅ Docker 和 docker compose 已安装"
 
 # 检查环境变量文件
 if [ ! -f ".env" ]; then
@@ -32,7 +32,7 @@ fi
 
 # 停止现有服务
 echo "🛑 停止现有服务..."
-docker-compose -f docker-compose.prod.yml down
+docker compose -f docker-compose.prod.yml down
 
 # 清理未使用的镜像和容器
 echo "🧹 清理未使用的资源..."
@@ -40,11 +40,11 @@ docker system prune -f
 
 # 构建镜像
 echo "🔨 构建 Docker 镜像..."
-docker-compose -f docker-compose.prod.yml build
+docker compose -f docker-compose.prod.yml build
 
 # 启动服务
 echo "🚀 启动服务..."
-docker-compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml up -d
 
 # 等待服务启动
 echo "⏳ 等待服务启动..."
@@ -52,12 +52,12 @@ sleep 10
 
 # 检查服务状态
 echo "📋 检查服务状态..."
-docker-compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml ps
 
 # 等待后端服务健康检查通过
 echo "🔍 等待后端服务健康检查..."
 for i in {1..30}; do
-    if docker-compose -f docker-compose.prod.yml exec api node -e "require('http').get('http://localhost:3002/health', (res) => {process.exit(res.statusCode === 200 ? 0 : 1)}).on('error', () => process.exit(1))" &> /dev/null; then
+    if docker compose -f docker-compose.prod.yml exec api node -e "require('http').get('http://localhost:3002/health', (res) => {process.exit(res.statusCode === 200 ? 0 : 1)}).on('error', () => process.exit(1))" &> /dev/null; then
         echo "✅ 后端服务健康检查通过"
         break
     fi
@@ -68,7 +68,7 @@ done
 # 等待前端服务健康检查通过
 echo "🔍 等待前端服务健康检查..."
 for i in {1..30}; do
-    if docker-compose -f docker-compose.prod.yml exec frontend wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/health &> /dev/null; then
+    if docker compose -f docker-compose.prod.yml exec frontend wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/health &> /dev/null; then
         echo "✅ 前端服务健康检查通过"
         break
     fi
@@ -83,4 +83,4 @@ echo "📊 数据库地址: localhost:5432"
 
 # 显示日志
 echo "📝 查看日志:"
-echo "   docker-compose -f docker-compose.prod.yml logs -f"
+echo "   docker compose -f docker-compose.prod.yml logs -f"
