@@ -4,7 +4,9 @@
 
 后端以容器部署，镜像由 `docker/production/Dockerfile.backend` 构建，蓝图见 `render.yaml`。不用平台原生 Node 构建，是因为 pnpm workspace 需要根目录安装、子目录启动，容器内的路径与权限更可控。该镜像已在本地构建并跑通 `/health`。
 
-实例为免费档。代价是闲置后休眠、冷启动延迟、数据库实例有有效期。作品集演示可接受，正式使用需换付费档。
+实例为免费档。代价有三条：服务闲置 15 分钟后休眠，冷启动约 1 分钟；数据库 30 天后过期，过期后 14 天内未升级会被删除；免费实例有月度运行小时上限。作品集演示可接受，正式使用需换付费档。
+
+免费档不支持 `preDeployCommand`。演示数据由人工执行 `pnpm --filter api seed` 灌入，不进入部署流程。
 
 跨站通信要求 Cookie 带 `SameSite=None; Secure`。`auth/adapter.ts` 按 `NODE_ENV` 切换属性，开发环境用 `lax`。部署时必须显式填写 `CORS_ORIGIN` 与 `BETTER_AUTH_URL`，两者不设会导致登录失败。
 

@@ -12,7 +12,7 @@ services:
     plan: free
     region: singapore
     branch: main
-    autoDeploy: true
+    autoDeployTrigger: commit
     dockerfilePath: ./docker/production/Dockerfile.backend
     dockerContext: .
     healthCheckPath: /health

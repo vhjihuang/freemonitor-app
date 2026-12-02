@@ -92,7 +92,7 @@ CONTRACT_EMAIL=user@example.com CONTRACT_PASSWORD='密码' node scripts/contract
 
 前端需在 Vercel 填 `NEXT_PUBLIC_API_URL` 与 `NEXT_PUBLIC_WS_URL`，两者都填后端域名。这两个变量在构建期内联，修改后必须重新部署。
 
-`render.yaml` 的实例为免费档。服务闲置后休眠，首次请求需等待冷启动。数据库免费实例有有效期。
+`render.yaml` 的实例为免费档。免费档有三条限制：服务闲置 15 分钟后休眠，冷启动约 1 分钟；数据库 30 天后过期，过期后 14 天内未升级会被删除；免费实例有月度运行小时上限。
 
 `docker/production` 下另有 compose 与 nginx 配置，未接入 CI。
 
