@@ -64,11 +64,33 @@ export const routeApp = app
 export type AppType = typeof routeApp;
 
 const port = Number(process.env.PORT) || 3002;
+const bootTraceId = randomUUID();
+const bootLogger = createLogger("http");
 
-await runMigrations();
-
-const server = serve({ fetch: app.fetch, port }, (info) => {
-  createLogger("http").info("server started", { port: info.port });
+bootLogger.info("server boot", {
+  traceId: bootTraceId,
+  port,
+  nodeVersion: process.version,
+  hasDatabaseUrl: Boolean(process.env.DATABASE_URL),
+  hasAuthSecret: Boolean(process.env.BETTER_AUTH_SECRET),
 });
+
+try {
+  await runMigrations();
+  bootLogger.info("migrations applied", { traceId: bootTraceId });
+} catch (error: unknown) {
+  bootLogger.error("migrations failed", {
+    traceId: bootTraceId,
+    error: error instanceof Error ? error.message : String(error),
+  });
+  process.exit(1);
+}
+
+const server = serve(
+  { fetch: app.fetch, port, hostname: "0.0.0.0" },
+  (info) => {
+    bootLogger.info("server started", { traceId: bootTraceId, port: info.port });
+  },
+);
 
 initializeWebSocketGateway(server as NodeHttpServer);
