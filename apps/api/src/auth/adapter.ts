@@ -153,10 +153,18 @@ async function upgradeLegacyPasswordAfterSignIn(
     .where(eq(authAccount.id, accountRow.id));
 }
 
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+const COOKIE_ATTRIBUTES = IS_PRODUCTION
+  ? { sameSite: "none" as const, secure: true }
+  : { sameSite: "lax" as const };
+
 export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET || DEFAULT_DEV_SECRET,
   baseURL: AUTH_BASE_URL,
   trustedOrigins: TRUSTED_ORIGINS,
+  advanced: {
+    defaultCookieAttributes: COOKIE_ATTRIBUTES,
+  },
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: {
