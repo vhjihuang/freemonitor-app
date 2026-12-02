@@ -8,6 +8,7 @@ import { BusinessError, toErrorResponse } from "./lib/errors";
 import { runMigrations } from "./db/run-migrations";
 import { createLogger, requestTraceStorage } from "./lib/logger";
 import { resolveAllowedOrigins } from "./lib/allowed-origins";
+import { isProductionRuntime } from "./lib/is-production-runtime";
 import { authRoutes } from "./routes/auth";
 import { dashboardRoutes } from "./routes/dashboard";
 import { deviceRoutes } from "./routes/device";
@@ -67,13 +68,43 @@ const port = Number(process.env.PORT) || 3002;
 const bootTraceId = randomUUID();
 const bootLogger = createLogger("http");
 
+function describeError(error: unknown): Record<string, unknown> {
+  if (!(error instanceof Error)) {
+    return { error: String(error) };
+  }
+  const cause = (error as { cause?: unknown }).cause;
+  if (cause instanceof Error) {
+    const databaseError = cause as Error & {
+      code?: string;
+      detail?: string;
+      hint?: string;
+    };
+    return {
+      error: error.message,
+      cause: databaseError.message,
+      code: databaseError.code,
+      detail: databaseError.detail,
+      hint: databaseError.hint,
+    };
+  }
+  return { error: error.message };
+}
+
 bootLogger.info("server boot", {
   traceId: bootTraceId,
   port,
   nodeVersion: process.version,
+  isProduction: isProductionRuntime(),
   hasDatabaseUrl: Boolean(process.env.DATABASE_URL),
   hasAuthSecret: Boolean(process.env.BETTER_AUTH_SECRET),
 });
+
+if (isProductionRuntime() && !process.env.BETTER_AUTH_SECRET) {
+  bootLogger.error("BETTER_AUTH_SECRET is required in production", {
+    traceId: bootTraceId,
+  });
+  process.exit(1);
+}
 
 try {
   await runMigrations();
@@ -81,7 +112,7 @@ try {
 } catch (error: unknown) {
   bootLogger.error("migrations failed", {
     traceId: bootTraceId,
-    error: error instanceof Error ? error.message : String(error),
+    ...describeError(error),
   });
   process.exit(1);
 }

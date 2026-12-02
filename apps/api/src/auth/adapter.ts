@@ -11,6 +11,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { compare as compareBcrypt } from "bcryptjs";
 import { db } from "../db";
 import { resolveAllowedOrigins } from "../lib/allowed-origins";
+import { isProductionRuntime } from "../lib/is-production-runtime";
 import {
   authAccount,
   authSession,
@@ -153,8 +154,7 @@ async function upgradeLegacyPasswordAfterSignIn(
     .where(eq(authAccount.id, accountRow.id));
 }
 
-const IS_PRODUCTION = process.env.NODE_ENV === "production";
-const COOKIE_ATTRIBUTES = IS_PRODUCTION
+const COOKIE_ATTRIBUTES = isProductionRuntime()
   ? { sameSite: "none" as const, secure: true }
   : { sameSite: "lax" as const };
 
