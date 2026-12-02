@@ -36,6 +36,10 @@ pnpm dev
 
 `pnpm dev` 同时启动前后端。接口前缀为 `/api/v1`。
 
+演示数据由 `pnpm --filter api seed` 生成。脚本创建账号 `demo@example.com`，密码 `Freemonitor123!`，并写入 3 台设备、24 小时指标与 12 条告警。脚本可重复执行，不会产生重复数据。指定 `SEED_EMAIL` 与 `SEED_PASSWORD` 可覆盖账号。
+
+线上库的灌入方式：`DATABASE_URL=<连接串> pnpm --filter api seed`。
+
 改环境变量前先读两份 `.env.example`。生产密钥必须替换，包括 `BETTER_AUTH_SECRET` 与 `DATABASE_URL`。
 
 ## 常用命令
