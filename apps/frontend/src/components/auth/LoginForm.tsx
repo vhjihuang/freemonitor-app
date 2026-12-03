@@ -45,7 +45,7 @@ export function LoginForm({ onSubmit, error }: LoginFormProps) {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onFormSubmit)} className="space-y-4">
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+          <div className="bg-danger/10 border border-danger/30 text-danger-foreground px-4 py-3 rounded">
             {error}
           </div>
         )}
@@ -88,7 +88,7 @@ export function LoginForm({ onSubmit, error }: LoginFormProps) {
 
         <div className="flex items-center justify-between">
           <div className="text-sm">
-            <Link href="/auth/forgot-password" className="text-blue-600 hover:text-blue-800">
+            <Link href="/auth/forgot-password" className="text-info hover:underline">
               忘记密码？
             </Link>
           </div>

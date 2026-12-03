@@ -46,7 +46,7 @@ export function RegisterForm({ onSubmit, error }: RegisterFormProps) {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onFormSubmit)} className="space-y-4">
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+          <div className="bg-danger/10 border border-danger/30 text-danger-foreground px-4 py-3 rounded">
             {error}
           </div>
         )}

@@ -60,6 +60,8 @@ module.exports = {
   			'success-badge': 'hsl(var(--success-badge))',
   			'warning-badge': 'hsl(var(--warning-badge))',
   			'danger-badge': 'hsl(var(--danger-badge))',
+  			'success-foreground': 'hsl(var(--success-foreground))',
+  			'danger-foreground': 'hsl(var(--danger-foreground))',
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',

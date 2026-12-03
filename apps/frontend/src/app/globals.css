@@ -33,6 +33,8 @@
     --success-badge: 143 64% 24%;
     --warning-badge: 32 81% 29%;
     --danger-badge: 0 74% 42%;
+    --success-foreground: 143 64% 24%;
+    --danger-foreground: 0 74% 42%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
@@ -64,6 +66,8 @@
     --danger: 0 91% 71%;
     --info: 213 94% 68%;
     --severity-error: 27 96% 61%;
+    --success-foreground: 141 79% 73%;
+    --danger-foreground: 0 94% 82%;
   }
   * {
     @apply border-border;

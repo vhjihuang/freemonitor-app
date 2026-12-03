@@ -93,13 +93,13 @@ function ResetPasswordForm() {
           </CardHeader>
           
           <CardContent>
-            <div className="rounded-md bg-red-50 dark:bg-red-900/30 p-4">
+            <div className="rounded-md bg-danger/10 p-4">
               <div className="flex">
                 <div className="flex-shrink-0">
-                  <Icons.alertCircle className="h-5 w-5 text-red-400 dark:text-red-300" />
+                  <Icons.alertCircle className="h-5 w-5 text-danger-foreground" />
                 </div>
                 <div className="ml-3">
-                  <p className="text-sm font-medium text-red-800 dark:text-red-200">
+                  <p className="text-sm font-medium text-danger-foreground">
                     无效的重置链接，请重新申请密码重置
                   </p>
                 </div>
@@ -142,17 +142,17 @@ function ResetPasswordForm() {
         <form onSubmit={onSubmit}>
           <CardContent className="grid gap-4">
             {message ? (
-              <div className="rounded-md bg-green-50 dark:bg-green-900/30 p-4">
+              <div className="rounded-md bg-success/10 p-4">
                 <div className="flex">
                   <div className="flex-shrink-0">
-                    <Icons.checkCircle className="h-5 w-5 text-green-400 dark:text-green-300" />
+                    <Icons.checkCircle className="h-5 w-5 text-success-foreground" />
                   </div>
                   <div className="ml-3">
-                    <p className="text-sm font-medium text-green-800 dark:text-green-200">
+                    <p className="text-sm font-medium text-success-foreground">
                       {message}
                     </p>
                     {countdown !== null && (
-                      <p className="text-xs text-green-600 dark:text-green-400 mt-1">
+                      <p className="text-xs text-success-foreground mt-1">
                         {countdown}秒后将自动跳转到登录页面...
                       </p>
                     )}
@@ -162,13 +162,13 @@ function ResetPasswordForm() {
             ) : null}
             
             {error ? (
-              <div className="rounded-md bg-red-50 p-4">
+              <div className="rounded-md bg-danger/10 p-4">
                 <div className="flex">
                   <div className="flex-shrink-0">
-                    <Icons.alertCircle className="h-5 w-5 text-red-400 dark:text-red-300" />
+                    <Icons.alertCircle className="h-5 w-5 text-danger-foreground" />
                   </div>
                   <div className="ml-3">
-                    <p className="text-sm font-medium text-red-800 dark:text-red-200">
+                    <p className="text-sm font-medium text-danger-foreground">
                       {error}
                     </p>
                   </div>

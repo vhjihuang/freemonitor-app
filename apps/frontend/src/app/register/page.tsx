@@ -27,11 +27,11 @@ export default function RegisterPage() {
     <AuthLayout title="创建 FreeMonitor 账户">
       <RegisterForm onSubmit={handleRegister} error={error} />
       <div className="mt-4 text-center">
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted-foreground">
           已有账户？{' '}
           <button
             onClick={() => router.push('/login')}
-            className="text-blue-600 hover:text-blue-800 font-medium"
+            className="text-info hover:underline font-medium"
           >
             立即登录
           </button>
