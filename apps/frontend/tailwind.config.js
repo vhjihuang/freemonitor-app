@@ -52,13 +52,6 @@ module.exports = {
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
-  			chart: {
-  				'1': 'hsl(var(--chart-1))',
-  				'2': 'hsl(var(--chart-2))',
-  				'3': 'hsl(var(--chart-3))',
-  				'4': 'hsl(var(--chart-4))',
-  				'5': 'hsl(var(--chart-5))'
-  			}
       },
       keyframes: {
         'accordion-down': {
@@ -100,37 +93,4 @@ module.exports = {
   corePlugins: {
     preflight: true,
   },
-  purge: process.env.NODE_ENV === 'production' ? {
-    content: [
-      './src/app/**/*.{js,jsx,ts,tsx}',
-      './src/components/**/*.{js,jsx,ts,tsx}',
-      './src/lib/**/*.{js,jsx,ts,tsx}',
-      './public/**/*.html',
-    ],
-    options: {
-      safelist: [
-        'dark',
-        'light',
-        'bg-background',
-        'text-foreground',
-        'h-screen',
-        'flex',
-        'items-center',
-        'justify-center',
-        'text-center',
-        'min-h-screen',
-        'p-4',
-        'font-bold',
-        'text-lg',
-        'md:text-2xl',
-        'lg:text-3xl',
-        'animate-spin',
-        'rounded-full',
-        'h-12',
-        'w-12',
-        'border-b-2',
-        'border-gray-900',
-      ]
-    }
-  } : false,
 }
