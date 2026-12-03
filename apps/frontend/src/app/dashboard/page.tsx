@@ -52,14 +52,14 @@ export default function DashboardPage() {
                 </div>
               ) : error ? (
                 <div className="flex items-center justify-center h-64">
-                  <div className="text-red-500">加载失败: {(error as any).message || '未知错误'}</div>
+                  <div className="text-danger">加载失败: {(error as any).message || '未知错误'}</div>
                 </div>
               ) : alerts.length === 0 ? (
                 <div className="flex items-center justify-center h-64">
                   <div className="text-center">
                     <div className="text-muted-foreground mb-4">暂无告警</div>
                     <p className="text-sm text-muted-foreground">
-                      如果您刚部署系统，请访问 <a href="/test-data" className="text-blue-500 hover:underline">测试数据页面</a> 生成一些示例数据。
+                      如果您刚部署系统，请访问 <a href="/test-data" className="text-info hover:underline">测试数据页面</a> 生成一些示例数据。
                     </p>
                     <p className="text-sm text-muted-foreground mt-2">
                       在测试数据页面的步骤3中生成测试告警数据。

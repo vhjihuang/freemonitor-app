@@ -13,13 +13,7 @@ import {
 } from 'recharts';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Device } from '@freemonitor/types';
-import { ChartDataPoint, MetricKey } from './realtime-chart-config';
-
-const METRIC_STROKE_COLORS: Record<MetricKey, string> = {
-  cpu: '#8884d8',
-  memory: '#82ca9d',
-  disk: '#ffc658',
-};
+import { ChartDataPoint, METRIC_STROKE_COLORS, MetricKey } from './realtime-chart-config';
 
 interface RealtimeChartPlotProps {
   chartData: ChartDataPoint[];
@@ -69,7 +63,7 @@ export function RealtimeChartPlot({
               dot={false}
               isAnimationActive={false}
             />
-            {chartData.length > 50 && <Brush dataKey="timestamp" height={30} stroke="#8884d8" />}
+            {chartData.length > 50 && <Brush dataKey="timestamp" height={30} stroke={METRIC_STROKE_COLORS.cpu} />}
           </LineChart>
         </ResponsiveContainer>
       </div>

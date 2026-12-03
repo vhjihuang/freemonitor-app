@@ -22,6 +22,10 @@
     --accent-foreground: 222.2 47.4% 11.2%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
+    --success: 142.1 76.2% 36.3%;
+    --warning: 40.6 96.1% 40.4%;
+    --info: 221.2 83.2% 53.3%;
+    --danger: 0 72.2% 50.6%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;

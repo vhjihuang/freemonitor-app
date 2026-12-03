@@ -246,7 +246,7 @@ export function RealtimeDataChart() {
         {renderHeader(false, true)}
         <CardContent>
           <div className="h-80 flex flex-col items-center justify-center space-y-4">
-            <div className="text-red-500">{error}</div>
+            <div className="text-danger">{error}</div>
             <Button onClick={handleRefresh} disabled={isRefreshing}>
               {isRefreshing ? (
                 <>

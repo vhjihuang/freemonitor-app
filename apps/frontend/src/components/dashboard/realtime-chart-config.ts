@@ -29,3 +29,9 @@ export const TIME_RANGE_OPTIONS: TimeRangeOption[] = [
 export const MAX_DATA_POINTS = 100;
 
 export const LOCAL_DEVICE_ID = 'local-dev-machine';
+
+export const METRIC_STROKE_COLORS: Record<MetricKey, string> = {
+  cpu: '#8884d8',
+  memory: '#82ca9d',
+  disk: '#ffc658',
+};

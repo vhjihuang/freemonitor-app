@@ -14,10 +14,10 @@ interface StatsCardProps {
 }
 
 const colorClasses = {
-  green: 'text-green-600',
-  red: 'text-red-600',
-  blue: 'text-blue-600',
-  yellow: 'text-yellow-600',
+  green: 'text-success',
+  red: 'text-danger',
+  blue: 'text-info',
+  yellow: 'text-warning',
 };
 
 export function StatsCard({ title, value, icon, description, color, loading, isRefreshing }: StatsCardProps) {
@@ -44,7 +44,7 @@ export function StatsCard({ title, value, icon, description, color, loading, isR
           <div className={colorClasses[color]}>{icon}</div>
           {isRefreshing && (
             <div className="absolute -top-1 -right-1">
-              <div className="h-3 w-3 rounded-full bg-blue-500 animate-ping opacity-75"></div>
+              <div className="h-3 w-3 rounded-full bg-info animate-ping opacity-75"></div>
             </div>
           )}
         </div>
