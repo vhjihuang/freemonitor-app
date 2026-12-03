@@ -12,6 +12,7 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 import { logout } from '@/lib/auth';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
+import { MobileNavigation } from '@/components/layout/MobileNavigation';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -38,7 +39,7 @@ export function Navbar() {
               FreeMonitor
             </Link>
             {user && isAuthenticated && (
-              <div className="ml-10 flex items-baseline space-x-4">
+              <div className="ml-10 hidden items-baseline space-x-4 lg:flex">
                 {navigation.map((item) => (
                   <Link
                     key={item.name}
@@ -56,28 +57,33 @@ export function Navbar() {
             )}
           </div>
 
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             <ThemeToggle />
             {user && isAuthenticated ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                    <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center">
-                      <span className="text-sm font-medium text-primary-foreground">
-                        {user.name?.charAt(0).toUpperCase() || 'U'}
-                      </span>
-                    </div>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem asChild>
-                    <Link href="/profile">个人资料</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={handleLogout}>
-                    退出登录
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <>
+                <div className="lg:hidden">
+                  <MobileNavigation currentPath={pathname} />
+                </div>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                      <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center">
+                        <span className="text-sm font-medium text-primary-foreground">
+                          {user.name?.charAt(0).toUpperCase() || 'U'}
+                        </span>
+                      </div>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem asChild>
+                      <Link href="/profile">个人资料</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleLogout}>
+                      退出登录
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
             ) : (
               <div className="flex space-x-2">
                 <Button asChild variant="ghost">

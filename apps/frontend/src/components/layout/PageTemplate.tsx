@@ -25,11 +25,11 @@ export function PageTemplate({
           <Sidebar currentPath={currentPath} />
           
           <div className="flex-1 flex flex-col overflow-hidden">
-            <div className="border-b border-gray-200 bg-white px-6 py-4">
-              <h1 className="text-2xl font-semibold text-gray-900">{currentPage}</h1>
+            <div className="border-b bg-card px-4 py-4 md:px-6 md:py-5">
+              <h1 className="text-2xl font-semibold leading-8 tracking-tight">{currentPage}</h1>
             </div>
-            
-            <main className="flex-1 overflow-y-auto p-6 bg-gray-50 dark:bg-gray-900">
+
+            <main className="flex-1 overflow-y-auto bg-muted/20 p-4 md:p-6">
               {children}
             </main>
           </div>

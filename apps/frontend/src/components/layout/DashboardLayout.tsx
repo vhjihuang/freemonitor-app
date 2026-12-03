@@ -2,6 +2,7 @@
 
 import { ReactNode, useState } from 'react';
 import { Sidebar } from '@/components/layout/Sidebar';
+import { MobileNavigation } from '@/components/layout/MobileNavigation';
 import { Role } from '@freemonitor/types';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -29,11 +30,9 @@ export function DashboardLayout({
     return null;
   }
 
-  const sidebarWidth = sidebarCollapsed ? 64 : 256;
-
   return (
-    <div className="flex">
-      <div className="fixed h-screen z-50">
+    <div className="flex min-h-screen">
+      <div className="fixed inset-y-0 left-0 z-40 hidden h-screen md:block">
         <Sidebar
           currentPath={currentPath}
           onCollapseChange={setSidebarCollapsed}
@@ -41,10 +40,15 @@ export function DashboardLayout({
       </div>
 
       <div
-        className="flex-1 flex flex-col min-h-screen transition-all duration-300 ease-in-out"
-        style={{ marginLeft: `${sidebarWidth}px` }}
+        className={`flex min-w-0 flex-1 flex-col transition-[margin-left] duration-200 motion-reduce:transition-none ${
+          sidebarCollapsed ? 'md:ml-16' : 'md:ml-64'
+        }`}
       >
-        <main className="flex-1 overflow-y-auto p-6 bg-gray-50 dark:bg-gray-900">
+        <div className="flex h-14 items-center border-b bg-background px-4 md:hidden">
+          <MobileNavigation currentPath={currentPath} />
+          <span className="ml-2 text-base font-semibold">FreeMonitor</span>
+        </div>
+        <main className="min-w-0 flex-1 bg-muted/20 p-4 md:p-6">
           {children}
         </main>
       </div>

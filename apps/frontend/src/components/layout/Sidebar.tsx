@@ -19,9 +19,10 @@ import {
 interface SidebarProps {
   currentPath?: string;
   onCollapseChange?: (collapsed: boolean) => void;
+  onClose?: () => void;
 }
 
-export function Sidebar({ currentPath = '/dashboard', onCollapseChange }: SidebarProps) {
+export function Sidebar({ currentPath = '/dashboard', onCollapseChange, onClose }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const router = useRouter();
   const { user } = useAuth();
@@ -57,33 +58,36 @@ export function Sidebar({ currentPath = '/dashboard', onCollapseChange }: Sideba
   };
 
   return (
-    <div className={`${isCollapsed ? 'w-16' : 'w-64'} bg-gray-900 text-white h-screen transition-all duration-300 ease-in-out flex flex-col`}>
-      <div className="h-16 flex items-center justify-between px-4 border-b border-gray-800">
+    <div className={`${isCollapsed ? 'w-16' : 'w-64'} flex h-screen flex-col bg-gray-900 text-white transition-[width] duration-200 ease-out`}>
+      <div className="flex h-14 items-center justify-between border-b border-gray-800 px-4 md:h-16">
         {!isCollapsed && (
           <a href="/dashboard" className="text-lg font-bold text-white hover:text-gray-200 transition-colors">
             FreeMonitor
           </a>
         )}
         <button
-          onClick={toggleCollapse}
-          className="p-2 rounded-md hover:bg-gray-800"
+          onClick={onClose ?? toggleCollapse}
+          aria-label={onClose ? '关闭导航' : isCollapsed ? '展开侧栏' : '收起侧栏'}
+          className="p-2 rounded-md hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
-          {isCollapsed ? <Menu className="w-5 h-5" /> : <X className="w-5 h-5" />}
+          {onClose || !isCollapsed ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
-      <nav className="flex-1 px-2 py-4 space-y-1">
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
         {menuItems.map((item) => (
           <a
             key={item.name}
             href={item.href}
-            className={`flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors ${
+            className={`flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150 md:min-h-10 ${
+              isCollapsed ? 'justify-center px-0' : ''
+            } ${
               currentPath === item.href
                 ? 'bg-gray-800 text-white'
                 : 'text-gray-300 hover:bg-gray-800 hover:text-white'
             }`}
           >
-            <item.icon className={`${isCollapsed ? 'mx-auto' : 'mr-3'} w-5 h-5`} />
+            <item.icon className="h-5 w-5 shrink-0" />
             {!isCollapsed && item.name}
           </a>
         ))}
