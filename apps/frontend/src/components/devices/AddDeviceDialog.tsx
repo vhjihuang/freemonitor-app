@@ -54,8 +54,8 @@ export function AddDeviceDialog({ open, onOpenChange, onSuccess }: AddDeviceDial
         </DialogHeader>
 
         {error && (
-          <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-md">
-            <p className="text-sm text-yellow-800">{error}</p>
+          <div className="p-3 bg-warning/10 border border-warning/30 rounded-md">
+            <p className="text-sm text-warning-foreground">{error}</p>
           </div>
         )}
 

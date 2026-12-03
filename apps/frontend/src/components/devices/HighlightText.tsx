@@ -18,7 +18,7 @@ export function HighlightText({ text, searchTerm, className = '' }: HighlightTex
     <span className={className}>
       {parts.map((part, index) => 
         regex.test(part) ? (
-          <mark key={index} className="bg-yellow-200 text-yellow-900 px-1 rounded">
+          <mark key={index} className="bg-highlight text-highlight-foreground px-1 rounded">
             {part}
           </mark>
         ) : (

@@ -98,7 +98,7 @@ export function DeviceCard({ device, searchTerm = '', onEdit, onDelete }: Device
                   variant="ghost" 
                   size="sm" 
                   onClick={() => onDelete(device.id)}
-                  className="h-9 w-9 p-0 text-red-600 hover:text-red-600 hover:bg-red-50 md:h-8 md:w-8"
+                  className="h-9 w-9 p-0 text-danger hover:text-danger hover:bg-danger/10 md:h-8 md:w-8"
                 >
                   <Trash className="h-4 w-4" />
                 </Button>

@@ -126,31 +126,31 @@ export function DeviceSearchFilter({
               <SelectItem value="all">全部状态</SelectItem>
               <SelectItem value="ONLINE">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                  <div className="w-2 h-2 bg-success rounded-full"></div>
                   在线
                 </div>
               </SelectItem>
               <SelectItem value="OFFLINE">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                  <div className="w-2 h-2 bg-danger rounded-full"></div>
                   离线
                 </div>
               </SelectItem>
               <SelectItem value="DEGRADED">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                  <div className="w-2 h-2 bg-warning rounded-full"></div>
                   降级
                 </div>
               </SelectItem>
               <SelectItem value="UNKNOWN">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-gray-500 dark:bg-gray-400 rounded-full"></div>
+                  <div className="w-2 h-2 bg-muted-foreground rounded-full"></div>
                   未知
                 </div>
               </SelectItem>
               <SelectItem value="MAINTENANCE">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                  <div className="w-2 h-2 bg-info rounded-full"></div>
                   维护中
                 </div>
               </SelectItem>
