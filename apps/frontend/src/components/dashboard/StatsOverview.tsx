@@ -36,7 +36,7 @@ export function StatsOverview() {
 
   if (isLoading) {
     return (
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <StatsCard title="在线设备" value={0} icon={<Wifi />} description="加载中..." color="green" loading />
         <StatsCard title="离线设备" value={0} icon={<WifiOff />} description="加载中..." color="red" loading />
         <StatsCard title="总设备数" value={0} icon={<Server />} description="加载中..." color="blue" loading />
@@ -47,7 +47,7 @@ export function StatsOverview() {
 
   if (!isAuthenticated) {
     return (
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <StatsCard title="在线设备" value={0} icon={<Wifi />} description="请登录以查看数据" color="green" />
         <StatsCard title="离线设备" value={0} icon={<WifiOff />} description="请登录以查看数据" color="red" />
         <StatsCard title="总设备数" value={0} icon={<Server />} description="请登录以查看数据" color="blue" />
@@ -58,7 +58,7 @@ export function StatsOverview() {
 
   if (loading) {
     return (
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <StatsCard title="在线设备" value={0} icon={<Wifi />} description="获取数据中..." color="green" loading />
         <StatsCard title="离线设备" value={0} icon={<WifiOff />} description="获取数据中..." color="red" loading />
         <StatsCard title="总设备数" value={0} icon={<Server />} description="获取数据中..." color="blue" loading />
@@ -69,7 +69,7 @@ export function StatsOverview() {
 
   if (isRefreshing) {
     return (
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <StatsCard 
           title="在线设备" 
           value={stats?.onlineDevices || 0} 
@@ -108,7 +108,7 @@ export function StatsOverview() {
 
   if (error) {
     return (
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <StatsCard title="在线设备" value={0} icon={<Wifi />} description={error} color="green" />
         <StatsCard title="离线设备" value={0} icon={<WifiOff />} description={error} color="red" />
         <StatsCard title="总设备数" value={0} icon={<Server />} description={error} color="blue" />
@@ -119,7 +119,7 @@ export function StatsOverview() {
 
   if (!stats) {
     return (
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <StatsCard title="在线设备" value={0} icon={<Wifi />} description="暂无数据" color="green" />
         <StatsCard title="离线设备" value={0} icon={<WifiOff />} description="暂无数据" color="red" />
         <StatsCard title="总设备数" value={0} icon={<Server />} description="暂无数据" color="blue" />
@@ -129,7 +129,7 @@ export function StatsOverview() {
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
       <StatsCard
         title="在线设备"
         value={stats.onlineDevices}

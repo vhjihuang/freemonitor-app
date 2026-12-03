@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -10,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Filter } from 'lucide-react';
 
 interface AlertFiltersCardProps {
   severity: string;
@@ -33,13 +32,7 @@ export function AlertFiltersCard({
 }: AlertFiltersCardProps) {
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Filter className="h-5 w-5" />
-          过滤器
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-4">
+      <CardContent className="grid min-w-0 grid-cols-1 gap-4 p-4 sm:grid-cols-2 xl:grid-cols-4 md:p-5">
         <div className="space-y-2">
           <label className="text-sm font-medium">严重程度</label>
           <Select value={severity} onValueChange={onSeverityChange}>
@@ -71,7 +64,7 @@ export function AlertFiltersCard({
           </Select>
         </div>
 
-        <div className="space-y-2 md:col-span-2">
+        <div className="space-y-2 xl:col-span-2">
           <label className="text-sm font-medium">设备名称</label>
           <Input
             placeholder="搜索设备名称"
@@ -80,9 +73,9 @@ export function AlertFiltersCard({
           />
         </div>
 
-        <div className="md:col-span-4">
+        <div className="sm:col-span-2 xl:col-span-4 xl:flex xl:justify-end">
           <Button variant="outline" onClick={onReset}>
-            重置过滤器
+            重置筛选
           </Button>
         </div>
       </CardContent>

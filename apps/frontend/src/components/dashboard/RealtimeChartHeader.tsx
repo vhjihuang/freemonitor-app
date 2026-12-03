@@ -28,12 +28,12 @@ export function RealtimeChartHeader({
   onRefresh,
 }: RealtimeChartHeaderProps) {
   return (
-    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-      <CardTitle>实时数据图表</CardTitle>
-      <div className="flex space-x-2">
+    <CardHeader className="flex flex-col gap-3 pb-2 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
+      <CardTitle className="shrink-0">实时数据图表</CardTitle>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         {timeRange && onTimeRangeChange && (
           <Select value={timeRange} onValueChange={onTimeRangeChange}>
-            <SelectTrigger className="w-32">
+            <SelectTrigger className="w-28 sm:w-32">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

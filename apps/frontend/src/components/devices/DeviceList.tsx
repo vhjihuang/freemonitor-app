@@ -36,7 +36,7 @@ export function DeviceList({
           <Skeleton className="h-8 w-48" />
           <Skeleton className="h-10 w-32" />
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
           {[1, 2, 3].map((i) => (
             <div key={i} className="border rounded-lg p-6 space-y-4">
               <div className="flex justify-between items-center">
@@ -96,7 +96,7 @@ export function DeviceList({
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">设备列表</h2>
+        <h2 className="text-base font-medium leading-6">设备列表</h2>
         {canAddDevice && (
           <Button onClick={onAddDevice}>
             <Plus className="h-4 w-4 mr-2" />
@@ -104,7 +104,7 @@ export function DeviceList({
           </Button>
         )}
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
         {devices.map((device) => (
           <DeviceCard
             key={device.id}

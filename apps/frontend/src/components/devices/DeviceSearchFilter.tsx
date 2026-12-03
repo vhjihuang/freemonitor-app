@@ -85,8 +85,8 @@ export function DeviceSearchFilter({
   const hasActiveFilters = searchValue || statusValue !== 'all' || typeValue !== 'all';
 
   return (
-    <div className="mb-6 p-4 bg-card rounded-lg border">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <div className="rounded-xl border bg-card p-4 shadow-sm md:p-5">
+      <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="space-y-2">
           <Label htmlFor="search">
             搜索设备 <kbd className="text-xs bg-muted px-1 rounded">Ctrl+K</kbd>
@@ -189,7 +189,7 @@ export function DeviceSearchFilter({
       </div>
 
       {(hasActiveFilters || (totalCount !== undefined && filteredCount !== undefined)) && (
-        <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-3">
           {totalCount !== undefined && filteredCount !== undefined && (
             <div className="text-sm text-muted-foreground">
               {hasActiveFilters ? (

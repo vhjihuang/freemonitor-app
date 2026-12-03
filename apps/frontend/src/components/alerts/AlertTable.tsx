@@ -71,7 +71,7 @@ export function AlertTable({
             </TableCell>
             <TableCell>
               <div className="font-medium">{alert.device?.name || '未知设备'}</div>
-              <div className="text-sm text-muted-foreground">
+              <div className="text-xs text-muted-foreground">
                 {alert.device?.ipAddress}
               </div>
             </TableCell>
@@ -91,7 +91,7 @@ export function AlertTable({
               {format(new Date(alert.createdAt), 'yyyy-MM-dd HH:mm:ss')}
             </TableCell>
             <TableCell className="text-right">
-              <div className="flex justify-end gap-2">
+              <div className="flex justify-end gap-1.5">
                 <Button
                   size="sm"
                   variant="outline"

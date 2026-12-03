@@ -24,8 +24,8 @@ export function StatsCard({ title, value, icon, description, color, loading, isR
   if (loading) {
     return (
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">{title}</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+          <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
           <Skeleton className="h-4 w-4" />
         </CardHeader>
         <CardContent>
@@ -38,8 +38,8 @@ export function StatsCard({ title, value, icon, description, color, loading, isR
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
         <div className="relative">
           <div className={colorClasses[color]}>{icon}</div>
           {isRefreshing && (
@@ -49,9 +49,9 @@ export function StatsCard({ title, value, icon, description, color, loading, isR
           )}
         </div>
       </CardHeader>
-      <CardContent>
-        <div className={`text-2xl font-bold ${colorClasses[color]}`}>{value}</div>
-        <p className="text-xs text-muted-foreground">{description}</p>
+      <CardContent className="space-y-1">
+        <div className={`text-2xl font-semibold leading-8 tabular-nums ${colorClasses[color]}`}>{value}</div>
+        <p className="text-xs leading-4 text-muted-foreground">{description}</p>
       </CardContent>
     </Card>
   );
