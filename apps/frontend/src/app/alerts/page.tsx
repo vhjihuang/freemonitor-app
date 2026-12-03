@@ -132,11 +132,11 @@ export default function AlertsPage() {
       currentPath="/alerts"
       roles={[Role.USER, Role.ADMIN, Role.OPERATOR]}
     >
-      <div className="space-y-6">
+      <div className="space-y-4 md:space-y-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">告警管理</h1>
-            <p className="text-muted-foreground">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-semibold leading-8 tracking-tight">告警管理</h1>
+            <p className="text-sm leading-5 text-muted-foreground">
               查看和管理设备告警
             </p>
           </div>

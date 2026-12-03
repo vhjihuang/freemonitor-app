@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useSessions } from '@/hooks/useSessions';
 import { Session } from '@freemonitor/types';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { 
   Table, 
@@ -57,15 +57,15 @@ export default function SessionsPage() {
 
   return (
     <DashboardLayout currentPath="/sessions" roles={[Role.USER, Role.ADMIN, Role.OPERATOR, Role.VIEWER]}>
-      <div className="container py-8">
+      <div className="space-y-4 md:space-y-6">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold leading-8 tracking-tight">会话管理</h1>
+          <p className="text-sm leading-5 text-muted-foreground">管理您的所有活动会话</p>
+        </div>
         <Card>
-          <CardHeader>
-            <CardTitle>会话管理</CardTitle>
-            <CardDescription>管理您的所有活动会话</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-lg font-semibold">活动会话</h2>
+          <CardContent className="pt-5">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="text-base font-medium leading-6">活动会话</h2>
               <Dialog open={isRevokeOtherDialogOpen} onOpenChange={setIsRevokeOtherDialogOpen}>
                 <DialogTrigger asChild>
                   <Button 
@@ -112,7 +112,7 @@ export default function SessionsPage() {
                 <p className="text-muted-foreground">暂无活动会话</p>
               </div>
             ) : (
-              <Table>
+              <Table className="min-w-[760px]">
                 <TableHeader>
                   <TableRow>
                     <TableHead>设备</TableHead>

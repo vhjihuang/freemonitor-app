@@ -26,22 +26,22 @@ export default function DashboardPage() {
 
   return (
     <DashboardLayout currentPath="/dashboard" roles={[Role.USER, Role.ADMIN, Role.OPERATOR, Role.VIEWER]}>
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">仪表盘</h1>
-          <p className="text-muted-foreground">
-            欢迎回来！这是您的系统概览。
+      <div className="space-y-4 md:space-y-6">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold leading-8 tracking-tight">仪表盘</h1>
+          <p className="text-sm leading-5 text-muted-foreground">
+            设备状态与最新告警概览
           </p>
         </div>
 
         <StatsOverview />
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-          <div className="col-span-4">
+        <div className="grid min-w-0 gap-4 md:grid-cols-2 lg:grid-cols-7">
+          <div className="min-w-0 md:col-span-2 lg:col-span-4">
             <RealtimeDataChart />
           </div>
-          
-          <Card className="col-span-3">
+
+          <Card className="md:col-span-2 lg:col-span-3">
             <CardHeader>
               <CardTitle>最近告警</CardTitle>
             </CardHeader>

@@ -101,10 +101,10 @@ export default function DevicesPage() {
       currentPath="/devices"
       roles={[Role.USER, Role.ADMIN, Role.OPERATOR]}
     >
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">设备管理</h1>
-          <p className="text-muted-foreground">
+      <div className="space-y-4 md:space-y-6">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold leading-8 tracking-tight">设备管理</h1>
+          <p className="text-sm leading-5 text-muted-foreground">
             管理和监控您的所有设备
           </p>
         </div>
