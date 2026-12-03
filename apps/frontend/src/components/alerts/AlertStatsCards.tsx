@@ -5,10 +5,10 @@ import { AlertTriangle } from 'lucide-react';
 import type { AlertStats } from '@/hooks/useAlerts';
 
 const STAT_CARDS = [
-  { severity: 'CRITICAL', label: '严重告警', colorClassName: 'text-red-500' },
-  { severity: 'ERROR', label: '错误告警', colorClassName: 'text-orange-500' },
-  { severity: 'WARNING', label: '警告告警', colorClassName: 'text-yellow-500' },
-  { severity: 'INFO', label: '信息告警', colorClassName: 'text-blue-500' },
+  { severity: 'CRITICAL', label: '严重告警', colorClassName: 'text-danger' },
+  { severity: 'ERROR', label: '错误告警', colorClassName: 'text-severity-error' },
+  { severity: 'WARNING', label: '警告告警', colorClassName: 'text-warning' },
+  { severity: 'INFO', label: '信息告警', colorClassName: 'text-info' },
 ];
 
 interface AlertStatsCardsProps {

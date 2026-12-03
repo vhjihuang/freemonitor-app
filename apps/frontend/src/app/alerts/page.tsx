@@ -204,7 +204,7 @@ export default function AlertsPage() {
               </div>
             ) : error ? (
               <div className="flex h-32 items-center justify-center">
-                <p className="text-red-500">加载失败: {error.message}</p>
+                <p className="text-danger">加载失败: {error.message}</p>
               </div>
             ) : alerts.length === 0 ? (
               <div className="flex h-32 items-center justify-center">

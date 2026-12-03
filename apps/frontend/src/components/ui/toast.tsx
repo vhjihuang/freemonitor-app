@@ -11,10 +11,10 @@ export interface ToastProps {
 }
 
 const variantStyles = {
-  success: 'bg-green-500 text-white',
-  error: 'bg-red-500 text-white',
-  warning: 'bg-yellow-500 text-white',
-  info: 'bg-blue-500 text-white',
+  success: 'bg-success-badge text-white',
+  error: 'bg-danger text-white',
+  warning: 'bg-warning-badge text-white',
+  info: 'bg-info text-white',
 };
 
 const variantIcons = {

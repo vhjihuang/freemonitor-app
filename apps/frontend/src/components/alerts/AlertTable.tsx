@@ -42,7 +42,7 @@ export function AlertTable({
               type="checkbox"
               checked={selectedAlertIds.length === alerts.length && alerts.length > 0}
               onChange={onToggleAll}
-              className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+              className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
             />
           </TableHead>
           <TableHead>设备</TableHead>
@@ -66,7 +66,7 @@ export function AlertTable({
                 type="checkbox"
                 checked={selectedAlertIds.includes(alert.id)}
                 onChange={() => onToggleOne(alert.id)}
-                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
               />
             </TableCell>
             <TableCell>
