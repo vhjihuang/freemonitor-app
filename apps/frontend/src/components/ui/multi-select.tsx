@@ -39,7 +39,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
       <div
         ref={ref}
         className={cn(
-          "flex flex-wrap gap-2 items-center border rounded-md p-2 min-h-[40px] focus-within:ring-1 focus-within:ring-ring",
+          "flex flex-wrap gap-2 items-center border rounded-md p-2 min-h-11 md:min-h-10 focus-within:ring-1 focus-within:ring-ring",
           className
         )}
         {...props}
